@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document per gathering: plans/main, plans/ski-trip, ...
+    // Anyone with the link can read and edit; nobody can delete, and nothing else can be stored.
+    match /plans/{planId} {
+      allow read: if true;
+      allow create, update: if planId.size() <= 60
+        && request.resource.data.keys().hasOnly(['plan', 'updatedAt'])
+        && request.resource.data.plan is string
+        && request.resource.data.plan.size() < 500000;
+    }
+  }
+}

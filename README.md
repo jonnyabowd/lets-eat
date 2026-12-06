@@ -8,9 +8,22 @@ A food planner for group trips and get-togethers, laid out as a vertical timelin
 
 It's one static file (`index.html`) with no build step. Open it in a browser to run it locally.
 
-## Storage
+## Shared plan (Firebase Firestore)
 
-Right now the plan saves in each visitor's own browser (`localStorage`). To make one plan everyone shares and edits, replace `load()` and `save()` in `index.html` with calls to a hosted backend such as Firebase or Supabase.
+When `config.js` holds a Firebase config, everyone with the link sees and edits the same plan, and changes show up live. When it's `null`, each browser keeps its own copy.
+
+- Each gathering is one Firestore document, `plans/<name>`. The link's `#name` picks it: `…/lets-eat/#ski-trip` is a separate plan, and no `#` means `main`.
+- The plan is stored as one JSON string, because Firestore can't hold nested arrays. The last save wins, so if two people save at the same instant, one of those edits can be lost.
+- `firestore.rules` lets anyone with the link read and edit, but blocks deletes and any other data.
+
+### Setup
+1. In the [Firebase console](https://console.firebase.google.com), create a project. Google Analytics isn't needed.
+2. Go to **Build → Firestore Database → Create database**, pick a region and start in **production mode**.
+3. On the **Rules** tab, paste the contents of `firestore.rules` and publish.
+4. Go to **Project settings → General → Your apps → Web (`</>`)**, register an app and copy the `firebaseConfig` object.
+5. Put it in `config.js`: `window.LETS_EAT_FIREBASE = { apiKey: "...", projectId: "...", ... };`
+
+The web config values aren't secret; the rules protect the data. GitHub may still flag the API key. To lock it down, restrict the key to `jonnyabowd.github.io` in Google Cloud Console → APIs & Services → Credentials.
 
 ## Deploy (GitHub Pages)
 

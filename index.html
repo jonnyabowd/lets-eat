@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Let's Eat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, warm: a shared plan for a weekend of cooking with friends
@@ -113,7 +114,7 @@ form textarea{min-height:96px;resize:vertical}
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="reset">Reset to sample</button><button class="btn sm" id="addDay">Add a day</button></span>
   </div>
   <div id="tl"></div>
-  <p class="note">Tap a meal to see every dish's ingredients, recipe and equipment, plus one shopping list for the meal. Tap a dish to open it directly. For now, changes save only in your own browser.</p>
+  <p class="note">Tap a meal to see every dish's ingredients, recipe and equipment, plus one shopping list for the meal. Tap a dish to open it directly. Changes save for everyone with the link. To plan another gathering separately, add a name to the end of the link, like #ski-trip.</p>
 </main>
 <div class="scrim" id="scrim"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
@@ -160,8 +161,8 @@ function sample(){
 let plan=sample(),open=null;
 const $=id=>document.getElementById(id);
 
-function render(){
-  $("title").value=plan.title||"";
+function render(remote){
+  if(document.activeElement!==$("title"))$("title").value=plan.title||"";
   const all=plan.days.flatMap(d=>d.meals.flatMap(m=>m.dishes));
   const cooks=new Set(all.map(x=>x.by).filter(Boolean));
   const ds=plan.days.map(d=>d.date).sort();
@@ -177,7 +178,8 @@ function render(){
         <button class="btn ghost sm add" data-act="add" data-d="${d.id}" data-m="${m.id}">+ Add dish</button>
       </div>`}).join("")}</div>
   </section>`).join("")||`<p class="empty">No days yet. Add one to start.</p>`;
-  if(open)renderSheet();
+  // A live update from someone else must not wipe a form that's being typed in
+  if(open&&!(remote&&open.edit!==undefined))renderSheet();
 }
 
 const find=(d,m)=>{const day=plan.days.find(x=>x.id===d);return{day,meal:day&&day.meals.find(x=>x.id===m)}};
@@ -268,27 +270,67 @@ $("addDay").onclick=()=>{
   plan.days.push({id:uid(),date:localISO(d),meals:MEALS.map(([t])=>({id:uid(),type:t,time:"",dishes:[]}))});commit();
 };
 
-// Storage: saved in this browser for now. Swap these two functions for a shared backend later.
-const KEY="lets-eat-plan-v1";
-function load(){try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&Array.isArray(p.days))return p}catch(_){}return null}
+// Storage: a copy always lives in this browser. When config.js holds a Firebase config,
+// the module script below connects and the shared plan in Firestore becomes the source of truth.
+// Each gathering is its own plan: the link's #name picks it (no #name means "main").
+const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"main";
+const KEY="lets-eat-plan-v1:"+planId;
+const status=t=>{$("sync").textContent=t};
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(planId==="main"?"lets-eat-plan-v1":""));if(p&&Array.isArray(p.days))return p}catch(_){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(plan));return true}catch(_){return false}}
+let saver=null,pending=0;
 
+function push(){
+  if(!saver)return;
+  pending++;status("Saving…");
+  saver(plan).then(()=>{if(!--pending)status("Saved for everyone")}).catch(()=>{pending--;status("Couldn't save to the shared plan. Saved in this browser.")});
+}
 function commit(){
   render();
-  $("sync").textContent=save()?"Saved in this browser":"Couldn't save in this browser";
+  const ok=save();
+  if(saver)push();else status(ok?"Saved in this browser":"Couldn't save in this browser");
 }
 
-$("reset").onclick=()=>{
-  if(!$("reset").dataset.confirm){$("reset").dataset.confirm=1;$("reset").textContent="Tap again to reset";setTimeout(()=>{delete $("reset").dataset.confirm;$("reset").textContent="Reset to sample"},3000);return}
-  try{localStorage.removeItem(KEY)}catch(_){}
-  delete $("reset").dataset.confirm;$("reset").textContent="Reset to sample";
-  plan=sample();closeSheet();render();$("sync").textContent="Sample plan. Edits save in this browser.";
+window.letsEat={
+  planId,status,
+  connect(fn){saver=fn;status("Connecting to the shared plan…")},
+  remote(p){
+    if(!p||!Array.isArray(p.days))return;
+    plan=p;save();render(true);status("Shared plan, live");
+  },
+  seed(){push()}
 };
 
+$("reset").onclick=()=>{
+  const r=$("reset");
+  if(!r.dataset.confirm){r.dataset.confirm=1;r.textContent=saver?"Tap again: resets for everyone":"Tap again to reset";setTimeout(()=>{delete r.dataset.confirm;r.textContent="Reset to sample"},3000);return}
+  delete r.dataset.confirm;r.textContent="Reset to sample";
+  plan=sample();closeSheet();commit();
+};
+addEventListener("hashchange",()=>location.reload());
+
 const saved=load();
-if(saved){plan=saved;$("sync").textContent="Saved in this browser"}
-else $("sync").textContent="Sample plan. Edits save in this browser.";
+if(saved){plan=saved;status("Saved in this browser")}
+else status("Sample plan. Edits save in this browser.");
 render();
+}
+</script>
+<script type="module">
+// Shared plan via Firebase Firestore. Off until config.js sets window.LETS_EAT_FIREBASE.
+const cfg=window.LETS_EAT_FIREBASE,app=window.letsEat;
+if(cfg&&cfg.projectId&&app){
+  try{
+    const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
+    const[{initializeApp},fs]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-firestore.js")]);
+    const ref=fs.doc(fs.getFirestore(initializeApp(cfg)),"plans",app.planId);
+    // Firestore can't hold nested arrays, so the plan is stored as one JSON string
+    app.connect(p=>fs.setDoc(ref,{plan:JSON.stringify(p),updatedAt:fs.serverTimestamp()}));
+    fs.onSnapshot(ref,s=>{
+      if(s.metadata.hasPendingWrites)return;
+      if(!s.exists()){app.seed();return}
+      try{app.remote(JSON.parse(s.data().plan))}catch(_){app.status("The shared plan couldn't be read. Showing this browser's copy.")}
+    },e=>app.status("Couldn't reach the shared plan ("+(e.code||"error")+"). Edits are saved in this browser."));
+  }catch(_){app.status("Couldn't load the shared database. Edits are saved in this browser.")}
 }
 </script>
 </body>
