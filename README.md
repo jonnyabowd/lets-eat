@@ -7,6 +7,10 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 - **Inside a dish:** cook, servings, time and ingredients, plus Recipe and Equipment sections that start folded. Each meal also has a combined shopping list.
 - **Edit:** add or remove days and dishes, edit a dish in a side panel, set meal times inline and rename the gathering.
 
+## Look
+
+The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The type is Manrope throughout.
+
 It's one static file (`index.html`) with no build step. Open it in a browser to run it locally.
 
 ## Shared plan (Firebase Firestore)
