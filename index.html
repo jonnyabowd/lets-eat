@@ -103,6 +103,21 @@ form input,form textarea{width:100%;font-size:16px;padding:10px 12px;border:1px 
 form textarea{min-height:96px;resize:vertical}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+/* single-line layout: every level sits on one rail, sized by depth instead of indented */
+.flat{--ind:0px}
+.flat .thread{display:none}
+.flat #tree{position:relative}
+.flat #tree::before{content:"";position:absolute;left:13px;top:36px;bottom:30px;width:2px;background:var(--line)}
+.flat .tog{margin:2px 0}
+.flat .L1>.row .tog{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flat .L2>.row .tog{width:24px;height:24px;margin:4px 2px;font-size:16px;background:var(--lc);color:var(--bg);border-color:var(--lc)}
+.flat .L3>.row .tog{width:20px;height:20px;margin:3px 4px;font-size:14px}
+.flat .L4>.row .tog{width:16px;height:16px;margin:2px 6px;font-size:12px}
+.flat .ing li{padding-left:0;margin-left:36px}
+.flat .acts{padding-left:20px}
+.flat .L3 .desc,.flat .meta,.flat .empty{padding-left:36px;margin-left:0}
+.flat ol.steps,.flat ul.eq{padding-left:54px}
+.flat .L2>.row{padding-top:12px}
 @media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.seg button{padding:0 10px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}.zoom>span{display:none}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.sheet,.scrim{transition:none}}
@@ -123,11 +138,11 @@ form textarea{min-height:96px;resize:vertical}
     <div class="zoom"><span>Show</span><div class="seg" id="zoom" role="group" aria-label="Detail level">
       <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button><button data-z="4">Ingredients</button>
     </div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="link" id="reset">Reset to sample</button><button class="btn" id="addDay">Add a day</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="link" id="layout"></button><button class="link" id="reset">Reset to sample</button><button class="btn" id="addDay">Add a day</button></div>
   </div>
   <div class="sync" id="sync"></div>
   <div id="tree"></div>
-  <p class="note">Tap any row or its +/− to open or close it. Tap a thread line to fold everything under it. "Show" opens the whole plan to one level of detail. Changes save for everyone with the link once sharing is set up. For a separate gathering, add a name to the end of the link, like #ski-trip.</p>
+  <p class="note">Tap any row or its +/− to open or close it. In nested view, tapping a thread line folds everything under it. "Show" opens the whole plan to one level of detail. Changes save for everyone with the link once sharing is set up. For a separate gathering, add a name to the end of the link, like #ski-trip.</p>
 </main>
 <div class="scrim" id="scrim"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
@@ -182,6 +197,11 @@ const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"m
 const VKEY="lets-eat-view:"+planId;
 let view={z:3,o:{}};
 try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view=v}catch(_){}
+const LKEY="lets-eat-layout";
+let flat=true;try{flat=localStorage.getItem(LKEY)!=="nested"}catch(_){}
+const applyLayout=()=>{document.body.classList.toggle("flat",flat);$("layout").textContent=flat?"Nested view":"Single line view"};
+applyLayout();
+$("layout").onclick=()=>{flat=!flat;try{localStorage.setItem(LKEY,flat?"flat":"nested")}catch(_){}applyLayout()};
 const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_){}};
 // Recipe, equipment and shopping lists start folded at every level; open them by tapping.
 const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&lvl<view.z;
