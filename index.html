@@ -109,10 +109,14 @@ form textarea{min-height:96px;resize:vertical}
 .flat #tree{position:relative}
 .flat #tree::before{content:"";position:absolute;left:13px;top:36px;bottom:30px;width:2px;background:var(--line)}
 .flat .tog{margin:2px 0}
-.flat .L1>.row .tog{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.flat .L2>.row .tog{width:24px;height:24px;margin:4px 2px;font-size:16px;background:var(--lc);color:var(--bg);border-color:var(--lc)}
-.flat .L3>.row .tog{width:20px;height:20px;margin:3px 4px;font-size:14px}
-.flat .L4>.row .tog{width:16px;height:16px;margin:2px 6px;font-size:12px}
+.flat .tog{background:var(--bg)}
+.flat .tog:hover{background:var(--bg);color:var(--lc,var(--ink));border-width:2.5px}
+.flat .L1>.row .tog{border-color:var(--ink);color:var(--ink)}
+.flat .L2>.row .tog{width:14px;height:14px;margin:9px 7px;font-size:10px;border-width:1.5px;border-color:var(--lc);color:var(--lc)}
+.flat .L2>.row .tog:hover{border-width:2.5px}
+/* dishes and their sections show no icon on the rail; the invisible button keeps its space and still taps */
+.flat .L3>.row .tog{width:20px;height:20px;margin:3px 4px;font-size:14px;opacity:0}
+.flat .L4>.row .tog{width:16px;height:16px;margin:2px 6px;font-size:12px;opacity:0}
 .flat .ing li{padding-left:0;margin-left:36px}
 .flat .acts{padding-left:20px}
 .flat .L3 .desc,.flat .meta,.flat .empty{padding-left:36px;margin-left:0}
