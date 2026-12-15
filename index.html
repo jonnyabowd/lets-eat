@@ -4,121 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Let's Eat</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, warm: a shared plan for a weekend of cooking with friends
-   IDEA a printed run-of-show menu pinned in the kitchen: days down the rail, meals as courses
-   PICTURE the timeline itself: big hanging day labels, meal stations on a tomato rail, dishes as menu lines
-   COLOUR white ground, ink #1f1a1c, aubergine #3a1d38 header band, tomato #e0482d rail, saffron #f0b429 breakfast
-   TYPE Young Serif display + Figtree text
-   LAYOUT laptop: day label column at left, meals right; phone: day label above, meals stacked; meal detail opens as a side sheet */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161214);--ink:light-dark(#1f1a1c,#f3ece8);--mute:light-dark(#6b6064,#b3a7ab);--line:light-dark(#ece4e2,#33292d);--card:light-dark(#fbf8f7,#1f191c);--aub:light-dark(#3a1d38,#2a1428);--tom:#e0482d;--saf:#f0b429;--bfast:#f0b429;--lunch:#e0482d;--dinner:light-dark(#5b2a57,#b06aa9)}
+   IDEA a threaded outline, like a comment thread: day > meal > dish > ingredients, each branch folds away
+   PICTURE the tree itself: thread lines in each meal's colour, +/- toggles, one-line summaries when folded
+   COLOUR white ground, ink #1f1a1c, aubergine #3a1d38 header band, saffron breakfast, tomato lunch, plum dinner
+   TYPE Young Serif for days and meals + Figtree for dishes and ingredients
+   LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161214);--ink:light-dark(#1f1a1c,#f3ece8);--mute:light-dark(#6b6064,#b3a7ab);--line:light-dark(#ece4e2,#33292d);--card:light-dark(#faf6f5,#1f191c);--aub:light-dark(#3a1d38,#2a1428);--saf:#f0b429;--bfast:#e0a00e;--lunch:#e0482d;--dinner:light-dark(#6b2f66,#c27cbb);--ind:26px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,16px)}
-header{background:var(--aub);color:#fbeee9;padding:clamp(24px,4vw,48px) 0 clamp(20px,3vw,36px)}
-.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
-header h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
-header input.title{background:transparent;border:0;border-bottom:1px dashed transparent;font-family:"Young Serif",Georgia,serif;font-size:clamp(34px,5vw,52px);line-height:1.1;color:inherit;width:100%;padding:0}
-header input.title:hover,header input.title:focus{border-bottom-color:#fbeee980;outline:0}
-.sub{color:#e9cfd6;margin-top:6px}
-.stats{display:flex;gap:28px;flex-wrap:wrap}
-.stat b{display:block;font-family:"Young Serif",Georgia,serif;font-size:32px;font-weight:400;line-height:1;color:var(--saf)}
-.stat span{font-size:14px;color:#e9cfd6}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
-.sync{font-size:14px;color:var(--mute)}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600}
-.btn:hover{border-color:var(--ink)}
-.btn.pri{background:var(--tom);border-color:var(--tom);color:#fff}
-.btn.pri:hover{filter:brightness(1.08)}
-.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
-.btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
-.btn.ghost:hover{color:var(--ink)}
 :focus-visible{outline:3px solid var(--saf);outline-offset:2px}
-.day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 28px;padding:36px 0 8px}
-.dlabel{position:sticky;top:12px;align-self:start}
-.dlabel h2{font-size:44px}
-.dlabel p{margin:2px 0 0;color:var(--mute);font-size:15px}
-.dlabel .btn{margin-top:6px}
-.rail{position:relative;padding-left:28px;border-left:3px solid var(--tom)}
-.meal{position:relative;margin-bottom:22px}
-.meal::before{content:"";position:absolute;left:-39px;top:14px;width:19px;height:19px;border-radius:50%;background:var(--bg);border:5px solid var(--mc,var(--tom))}
-.mhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;width:100%;text-align:left;background:none;border:0;padding:6px 0;border-radius:8px}
-.mhead h3{font-size:28px}
-.mhead .time{font-weight:700;color:var(--mc);white-space:nowrap}
-.mhead .more{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
-.mhead:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--mc)}
-.dishes{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
-.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-.dish:hover{background:var(--card)}
-.dish .n{font-weight:600;font-size:17px}
-.dish .d{color:var(--mute);font-size:15px;grid-column:1}
-.dish .who{font-size:14px;color:var(--mute);white-space:nowrap;grid-row:1;grid-column:2}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--mc) 16%,transparent);margin-left:6px;vertical-align:2px}
-.empty{color:var(--mute);font-style:italic;padding:12px 4px;border-bottom:1px solid var(--line)}
-.add{margin-top:8px}
-.note{color:var(--mute);font-size:14px;padding:28px 0 48px}
-/* sheet */
-.scrim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .2s}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--aub);color:#fbeee9;padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
+.hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+header input.title{background:transparent;border:0;border-bottom:1px dashed transparent;font-family:"Young Serif",Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;color:inherit;width:100%;padding:0}
+header input.title:hover,header input.title:focus{border-bottom-color:#fbeee980;outline:0}
+.sub{color:#e9cfd6;margin-top:4px}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat b{display:block;font-family:"Young Serif",Georgia,serif;font-size:30px;font-weight:400;line-height:1;color:var(--saf)}
+.stat span{font-size:14px;color:#e9cfd6}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zoom>span{font-size:14px;font-weight:600;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sync{font-size:14px;color:var(--mute);padding:10px 0 0}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--lunch);border-color:var(--lunch);color:#fff}
+.link{border:0;background:none;color:var(--mute);font-size:14px;font-weight:600;min-height:36px;padding:0 8px;border-radius:8px}
+.link:hover{color:var(--ink);background:var(--card)}
+/* tree */
+#tree{padding:8px 0 24px}
+.node{position:relative}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
+.tog{flex:none;width:28px;height:28px;margin:2px 0;border-radius:50%;border:1.5px solid var(--lc,var(--ink));background:var(--bg);color:var(--lc,var(--ink));font:600 18px/1 Figtree,sans-serif;display:grid;place-items:center;padding:0;position:relative}
+.tog::after{content:"";position:absolute;inset:-8px}
+.tog:hover{background:var(--lc,var(--ink));color:var(--bg)}
+.head{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;text-align:left;background:none;border:0;padding:3px 0;border-radius:6px}
+.head .r{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.sum{flex-basis:100%;color:var(--mute);font-size:15px;display:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.closed>.row .sum{display:block}
+.kids{position:relative;display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s ease}
+.kids>.in{position:relative;overflow:hidden;min-height:0;padding-left:var(--ind)}
+.closed>.kids{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease,visibility 0s .22s}
+.thread{position:absolute;left:0;top:0;bottom:6px;width:var(--ind);border:0;background:none;padding:0;z-index:0}
+.thread::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--lc,var(--line));opacity:.5;transition:opacity .15s}
+.thread:hover::before,.thread:focus-visible::before{opacity:1}
+.kids>.in>:not(.thread){position:relative;z-index:1}
+.acts{display:flex;flex-wrap:wrap;gap:2px;padding:0 0 6px 28px;margin-left:8px}
+/* level looks */
+.L1{--lc:var(--ink)}
+.L1>.row{padding-top:22px}
+.L1>.row h2{font-size:30px}
+.L1>.row .dt{color:var(--mute)}
+.L2>.row h3{font-size:23px}
+.time-in:hover,.time-in:focus{border-color:var(--line)}
+.time-in{flex:none;margin-top:6px;border:1px solid transparent;border-radius:8px;background:none;padding:2px 4px;font-weight:700;color:var(--lc);font-size:15px;width:7.5em}
+.L3>.row .n{font-weight:600;font-size:17px}
+.L3>.row .who{color:var(--mute);font-size:14px;white-space:nowrap}
+.L3 .desc{color:var(--mute);font-size:15px;margin:-4px 0 4px 36px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--lc) 15%,transparent);vertical-align:1px}
+.L4>.row{padding:3px 0}
+.L4 .tog{width:22px;height:22px;font-size:15px;margin:1px 3px}
+.L4>.row .head{font-size:15px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;padding:0 0 6px 36px}
+.meta b{color:var(--ink);font-weight:600}
+.ing{list-style:none;margin:0;padding:0 0 4px}
+.ing li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:5px 0 5px 36px;border-bottom:1px dashed var(--line);font-size:15px}
+.ing .q{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ol.steps,ul.eq{margin:0;padding:2px 0 8px 52px;font-size:15px}
+ol.steps li,ul.eq li{margin:3px 0}
+.empty{color:var(--mute);font-style:italic;font-size:15px;padding:4px 0 4px 36px}
+.add{margin:2px 0 6px 28px}
+.note{color:var(--mute);font-size:14px;padding:8px 0 48px;border-top:1px solid var(--line)}
+/* sheet (dish form) */
+.scrim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);box-shadow:-8px 0 30px #0003;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:2}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);box-shadow:-8px 0 30px #0003;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:3}
 .sheet.on{transform:none}
-.shd{padding:20px 20px 14px;border-bottom:4px solid var(--mc,var(--tom));display:flex;gap:12px;align-items:flex-start}
-.shd h2{font-size:34px}
+.shd{padding:18px 20px 12px;border-bottom:4px solid var(--lc,var(--lunch));display:flex;gap:12px;align-items:flex-start}
+.shd h2{font-size:30px}
 .shd p{margin:4px 0 0;color:var(--mute)}
 .shd .x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
-.sbody{overflow-y:auto;padding:8px 20px 40px;flex:1}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line)}
-.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.sec{margin-top:22px}
-.sec h4{margin:0 0 8px;font-size:15px;font-weight:700}
-.sec ul,.sec ol{margin:0;padding-left:22px}
-.sec li{margin:3px 0}
-.ing{list-style:none;padding:0!important}
-.ing li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);margin:0}
-.ing .q{font-weight:600;white-space:nowrap;min-width:5.5em}
-.meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:15px;margin-top:14px}
-.meta b{color:var(--ink);font-weight:600}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.sbody{overflow-y:auto;padding:4px 20px 40px;flex:1}
 form label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
 form .hint{font-weight:400;color:var(--mute);font-size:13px}
-form input,form textarea,form select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+form input,form textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 form textarea{min-height:96px;resize:vertical}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media(max-width:700px){.day{grid-template-columns:minmax(0,1fr);padding-top:28px}.dlabel{position:static;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:14px}.dlabel h2{font-size:36px}.dlabel .btn{margin:0 0 0 auto}.rail{margin-left:9px}}
-@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}.mhead h3{font-size:24px}}
-@media(prefers-reduced-motion:reduce){.sheet,.scrim{transition:none}}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.seg button{padding:0 10px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
+@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}.zoom>span{display:none}}
+@media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.sheet,.scrim{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap hd">
-    <div style="flex:1 1 320px">
-      <h1><input class="title" id="title" aria-label="Gathering name" value="Lake house weekend"></h1>
-      <div class="sub" id="sub">Loading plan…</div>
+    <div style="flex:1 1 300px">
+      <input class="title" id="title" aria-label="Gathering name" value="Lake house weekend">
+      <div class="sub" id="sub"></div>
     </div>
     <div class="stats" id="stats"></div>
   </div>
 </header>
 <main class="wrap">
   <div class="bar">
-    <span class="sync" id="sync">Sample plan</span>
-    <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="reset">Reset to sample</button><button class="btn sm" id="addDay">Add a day</button></span>
+    <div class="zoom"><span>Show</span><div class="seg" id="zoom" role="group" aria-label="Detail level">
+      <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button><button data-z="4">Ingredients</button>
+    </div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="link" id="reset">Reset to sample</button><button class="btn" id="addDay">Add a day</button></div>
   </div>
-  <div id="tl"></div>
-  <p class="note">Tap a meal to see every dish's ingredients, recipe and equipment, plus one shopping list for the meal. Tap a dish to open it directly. Changes save for everyone with the link. To plan another gathering separately, add a name to the end of the link, like #ski-trip.</p>
+  <div class="sync" id="sync"></div>
+  <div id="tree"></div>
+  <p class="note">Tap any row or its +/− to open or close it. Tap a thread line to fold everything under it. "Show" opens the whole plan to one level of detail. Changes save for everyone with the link once sharing is set up. For a separate gathering, add a name to the end of the link, like #ski-trip.</p>
 </main>
 <div class="scrim" id="scrim"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
-  <div class="shd" id="shd"><div><h2 id="shTitle"></h2><p id="shSub"></p></div><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="shd"><div><h2 id="shTitle"></h2><p id="shSub"></p></div><button class="x" id="close" aria-label="Close">×</button></div>
   <div class="sbody" id="sbody"></div>
 </aside>
 <script>
@@ -158,8 +172,66 @@ function sample(){
   ]};
 }
 
-let plan=sample(),open=null;
+
+let plan=sample(),form=null;
 const $=id=>document.getElementById(id);
+const mealColor=t=>(MEALS.find(x=>x[0]===t)||MEALS[2])[1];
+const plural=(n,w,p)=>n+" "+(n===1?w:(p||w+"s"));
+const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"main";
+
+// --- Fold state: a detail level for the whole tree, plus per-row overrides. Kept per viewer, not shared.
+const VKEY="lets-eat-view:"+planId;
+let view={z:3,o:{}};
+try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view=v}catch(_){}
+const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_){}};
+// Recipe, equipment and shopping lists start folded at every level; open them by tapping.
+const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&lvl<view.z;
+
+function node(id,lvl,head,kids,o={}){
+  const op=isOpen(id,lvl,o.extra);
+  const lc=o.lc?` style="--lc:${o.lc}"`:"";
+  return`<div class="node L${lvl}${op?"":" closed"}" data-id="${esc(id)}"${lc}>
+    <div class="row"><button class="tog" data-act="tog" aria-label="${op?"Collapse":"Expand"}" aria-expanded="${op}">${op?"−":"+"}</button>
+    <button class="head" data-act="tog" aria-expanded="${op}">${head}${o.sum?`<span class="sum">${o.sum}</span>`:""}</button>${o.rowEnd||""}</div>
+    ${o.after||""}
+    <div class="kids"><div class="in"><button class="thread" data-act="fold" tabindex="-1" aria-hidden="true"></button>${kids}</div></div>
+  </div>`;
+}
+
+function dishNode(day,meal,x){
+  const ing=x.ingredients||[],st=x.steps||[],eq=x.equipment||[];
+  const kids=`
+    ${(x.servings||x.prep||x.by)?`<div class="meta">${x.by?`<span>Cook <b>${esc(x.by)}</b></span>`:""}${x.servings?`<span>Serves <b>${esc(x.servings)}</b></span>`:""}${x.prep?`<span>Time <b>${esc(x.prep)}</b></span>`:""}</div>`:""}
+    ${ing.length?`<ul class="ing">${ing.map(([q,i])=>`<li><span class="q" title="${esc(q)}">${esc(q)}</span><span>${esc(i)}</span></li>`).join("")}</ul>`:`<div class="empty">No ingredients yet</div>`}
+    ${st.length?node(x.id+"-r",4,`Recipe <span class="r">${plural(st.length,"step")}</span>`,`<ol class="steps">${st.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`,{extra:1}):""}
+    ${eq.length?node(x.id+"-e",4,`Equipment <span class="r">${plural(eq.length,"item")}</span>`,`<ul class="eq">${eq.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`,{extra:1}):""}
+    <div class="acts"><button class="link" data-act="edit" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Edit dish</button><button class="link" data-act="deldish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Remove</button></div>`;
+  return node(x.id,3,`<span class="n">${esc(x.name)}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:""}<span class="r who">${x.by?esc(x.by):"Unclaimed"}</span>`,kids,
+    {sum:x.desc?"":esc(plural(ing.length,"ingredient")),after:x.desc?`<div class="desc">${esc(x.desc)}</div>`:""});
+}
+
+function shopping(meal){
+  const map=new Map();
+  meal.dishes.forEach(x=>(x.ingredients||[]).forEach(([q,i])=>{const k=i.toLowerCase();if(!map.has(k))map.set(k,{i,qs:[]});map.get(k).qs.push(q)}));
+  return[...map.values()].sort((a,b)=>a.i.localeCompare(b.i));
+}
+
+function mealNode(day,meal){
+  const shop=shopping(meal);
+  const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")||`<div class="empty">Nothing planned yet</div>`}
+    <button class="link add" data-act="add" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">+ Add dish</button>
+    ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
+  const head=`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
+  const time=`<input class="time-in" type="time" aria-label="${esc(meal.type)} time" data-act="time" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" value="${esc(meal.time)}">`;
+  return node(meal.id,2,head,kids,{lc:mealColor(meal.type),rowEnd:time,sum:esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet")});
+}
+
+function dayNode(day){
+  const n=day.meals.reduce((a,m)=>a+m.dishes.length,0);
+  const kids=day.meals.map(m=>mealNode(day,m)).join("")+`<div class="acts" style="padding-left:0;margin-left:0"><button class="link" data-act="delday" data-d="${esc(day.id)}">Remove day</button></div>`;
+  return node(day.id,1,`<h2>${esc(fmtDay(day.date))}</h2><span class="dt">${esc(fmtDate(day.date))}</span><span class="r">${plural(n,"dish","dishes")}</span>`,kids,
+    {sum:esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.length+")":"")).join(" · "))});
+}
 
 function render(remote){
   if(document.activeElement!==$("title"))$("title").value=plan.title||"";
@@ -168,112 +240,94 @@ function render(remote){
   const ds=plan.days.map(d=>d.date).sort();
   $("sub").textContent=ds.length?fmtDate(ds[0])+(ds.length>1?" to "+fmtDate(ds[ds.length-1]):"")+" · "+(plan.guests||0)+" people":"No days yet";
   $("stats").innerHTML=[[plan.days.length,"days"],[plan.days.reduce((a,d)=>a+d.meals.length,0),"meals"],[all.length,"dishes"],[cooks.size,"cooks"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
-  $("tl").innerHTML=plan.days.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(d=>`
-  <section class="day">
-    <div class="dlabel"><h2>${esc(fmtDay(d.date))}</h2><p>${esc(fmtDate(d.date))}</p><button class="btn ghost sm" data-act="delday" data-d="${d.id}">Remove day</button></div>
-    <div class="rail">${d.meals.map(m=>{const c=(MEALS.find(x=>x[0]===m.type)||MEALS[2])[1];return`
-      <div class="meal" style="--mc:${c}">
-        <button class="mhead" data-act="meal" data-d="${d.id}" data-m="${m.id}"><h3>${esc(m.type)}</h3><span class="time">${esc(fmtTime(m.time))}</span><span class="more">${m.dishes.length?m.dishes.length+" dish"+(m.dishes.length>1?"es":"")+" · details →":""}</span></button>
-        <ul class="dishes">${m.dishes.length?m.dishes.map(x=>`<li class="dish" tabindex="0" data-act="dish" data-d="${d.id}" data-m="${m.id}" data-x="${x.id}"><span class="n">${esc(x.name)}${x.tag?`<span class="tag">${esc(x.tag)}</span>`:""}</span><span class="who">${x.by?esc(x.by):"Unclaimed"}</span>${x.desc?`<span class="d">${esc(x.desc)}</span>`:""}</li>`).join(""):`<li class="empty">Nothing planned yet</li>`}</ul>
-        <button class="btn ghost sm add" data-act="add" data-d="${d.id}" data-m="${m.id}">+ Add dish</button>
-      </div>`}).join("")}</div>
-  </section>`).join("")||`<p class="empty">No days yet. Add one to start.</p>`;
-  // A live update from someone else must not wipe a form that's being typed in
-  if(open&&!(remote&&open.edit!==undefined))renderSheet();
+  document.querySelectorAll("#zoom button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.z===view.z)));
+  // Don't redraw under someone's cursor: a live update waits while a meal time is being edited
+  if(remote&&document.activeElement?.matches?.(".time-in"))return;
+  $("tree").innerHTML=plan.days.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(dayNode).join("")||`<p class="empty" style="padding-left:0">No days yet. Add one to start.</p>`;
 }
 
 const find=(d,m)=>{const day=plan.days.find(x=>x.id===d);return{day,meal:day&&day.meals.find(x=>x.id===m)}};
 
-function shopping(meal){
-  const map=new Map();
-  meal.dishes.forEach(x=>(x.ingredients||[]).forEach(([q,i])=>{const k=i.toLowerCase();if(!map.has(k))map.set(k,{i,qs:[]});map.get(k).qs.push(q)}));
-  return[...map.values()].sort((a,b)=>a.i.localeCompare(b.i));
+function toggle(el,force){
+  const n=el.closest(".node");if(!n)return;
+  const op=force??n.classList.contains("closed");
+  n.classList.toggle("closed",!op);
+  n.querySelectorAll(":scope>.row [aria-expanded]").forEach(b=>b.setAttribute("aria-expanded",op));
+  const t=n.querySelector(":scope>.row .tog");t.textContent=op?"−":"+";t.setAttribute("aria-label",op?"Collapse":"Expand");
+  view.o[n.dataset.id]=op;keepView();
+  return n;
 }
 
-function renderSheet(){
-  const{day,meal}=find(open.d,open.m);if(!meal){closeSheet();return}
-  const c=(MEALS.find(x=>x[0]===meal.type)||MEALS[2])[1];
-  $("sheet").style.setProperty("--mc",c);
-  $("shTitle").textContent=meal.type;
-  $("shSub").textContent=fmtDay(day.date)+", "+fmtDate(day.date)+(meal.time?" · "+fmtTime(meal.time):"");
-  if(open.edit!==undefined){$("sbody").innerHTML=form(meal.dishes.find(x=>x.id===open.edit));bindForm();return}
-  const tabs=[["all","Overview"],...meal.dishes.map(x=>[x.id,x.name])];
-  const cur=open.x||"all";
-  let body="";
-  if(cur==="all"){
-    const shop=shopping(meal),eq=[...new Set(meal.dishes.flatMap(x=>x.equipment||[]))];
-    body=`<div class="sec"><h4>Dishes</h4><ul class="ing">${meal.dishes.map(x=>`<li><span class="q">${x.by?esc(x.by):"Unclaimed"}</span><span>${esc(x.name)}</span></li>`).join("")||"<li><span></span><span>Nothing planned yet</span></li>"}</ul></div>
-    ${shop.length?`<div class="sec"><h4>Shopping list for this meal</h4><ul class="ing">${shop.map(s=>`<li><span class="q">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul></div>`:""}
-    ${eq.length?`<div class="sec"><h4>Equipment</h4><ul>${eq.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`:""}
-    <div class="sec"><label style="font-weight:700;font-size:15px" for="mtime">Meal time</label><input id="mtime" type="time" value="${esc(meal.time)}" style="font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)"></div>
-    <div class="acts"><button class="btn pri" data-act="new">Add dish</button></div>`;
-  }else{
-    const x=meal.dishes.find(y=>y.id===cur);
-    if(!x){open.x="all";return renderSheet()}
-    body=`<h3 style="font-size:28px;margin-top:20px">${esc(x.name)}</h3>${x.desc?`<p style="margin:6px 0 0">${esc(x.desc)}</p>`:""}
-    <div class="meta"><span>Cook <b>${x.by?esc(x.by):"Unclaimed"}</b></span>${x.servings?`<span>Serves <b>${esc(x.servings)}</b></span>`:""}${x.prep?`<span>Time <b>${esc(x.prep)}</b></span>`:""}${x.tag?`<span>Diet <b>${esc(x.tag)}</b></span>`:""}</div>
-    ${x.ingredients?.length?`<div class="sec"><h4>Ingredients</h4><ul class="ing">${x.ingredients.map(([q,i])=>`<li><span class="q">${esc(q)}</span><span>${esc(i)}</span></li>`).join("")}</ul></div>`:""}
-    ${x.steps?.length?`<div class="sec"><h4>Recipe</h4><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}
-    ${x.equipment?.length?`<div class="sec"><h4>Equipment</h4><ul>${x.equipment.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`:""}
-    <div class="acts"><button class="btn pri" data-act="edit" data-x="${x.id}">Edit dish</button><button class="btn" data-act="deldish" data-x="${x.id}">Remove</button></div>`;
-  }
-  $("sbody").innerHTML=`<div class="tabs" role="tablist">${tabs.map(([id,l])=>`<button role="tab" data-act="tab" data-x="${id}" aria-selected="${id===cur}">${esc(l)}</button>`).join("")}</div>${body}`;
-  const mt=$("mtime");if(mt)mt.onchange=()=>{meal.time=mt.value;commit()};
-}
-
-function form(x){
-  x=x||{name:"",by:"",desc:"",servings:plan.guests||"",prep:"",ingredients:[],steps:[],equipment:[],tag:""};
-  return`<form id="df"><h3 style="font-size:26px;margin-top:20px">${x.id?"Edit dish":"New dish"}</h3>
-  <label for="f-name">Dish name</label><input id="f-name" required value="${esc(x.name)}" placeholder="e.g. Shakshuka">
-  <div class="row2"><div><label for="f-by">Who's making it</label><input id="f-by" value="${esc(x.by)}"></div><div><label for="f-tag">Diet note</label><input id="f-tag" value="${esc(x.tag)}" placeholder="Vegan, GF…"></div></div>
-  <label for="f-desc">Short description</label><input id="f-desc" value="${esc(x.desc)}">
-  <div class="row2"><div><label for="f-serv">Serves</label><input id="f-serv" inputmode="numeric" value="${esc(x.servings)}"></div><div><label for="f-prep">Time</label><input id="f-prep" value="${esc(x.prep)}" placeholder="45 min"></div></div>
-  <label for="f-ing">Ingredients <span class="hint">one per line, amount then a comma: 2 kg, chicken thighs</span></label><textarea id="f-ing">${esc((x.ingredients||[]).map(([q,i])=>q+", "+i).join("\n"))}</textarea>
-  <label for="f-steps">Recipe steps <span class="hint">one per line</span></label><textarea id="f-steps">${esc((x.steps||[]).join("\n"))}</textarea>
-  <label for="f-eq">Equipment <span class="hint">one per line</span></label><textarea id="f-eq" style="min-height:64px">${esc((x.equipment||[]).join("\n"))}</textarea>
-  <div class="acts"><button class="btn pri" type="submit">Save dish</button><button class="btn" type="button" id="cancel">Cancel</button></div></form>`;
-}
-
-function bindForm(){
-  const f=$("df");$("f-name").focus();
-  $("cancel").onclick=()=>{delete open.edit;renderSheet()};
-  f.onsubmit=e=>{e.preventDefault();
-    const{meal}=find(open.d,open.m);const lines=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
+// --- Dish form in a side sheet
+function openForm(d,m,xid){
+  const{day,meal}=find(d,m);if(!meal)return;
+  const x=meal.dishes.find(y=>y.id===xid);form={d,m,x:xid};
+  $("sheet").style.setProperty("--lc",mealColor(meal.type));
+  $("shTitle").textContent=x?"Edit dish":"New dish";
+  $("shSub").textContent=meal.type+", "+fmtDay(day.date)+" "+fmtDate(day.date);
+  const v=x||{name:"",by:"",desc:"",servings:plan.guests||"",prep:"",ingredients:[],steps:[],equipment:[],tag:""};
+  $("sbody").innerHTML=`<form id="df">
+  <label for="f-name">Dish name</label><input id="f-name" required value="${esc(v.name)}" placeholder="e.g. Shakshuka">
+  <div class="row2"><div><label for="f-by">Who's making it</label><input id="f-by" value="${esc(v.by)}"></div><div><label for="f-tag">Diet note</label><input id="f-tag" value="${esc(v.tag)}" placeholder="Vegan, GF…"></div></div>
+  <label for="f-desc">Short description</label><input id="f-desc" value="${esc(v.desc)}">
+  <div class="row2"><div><label for="f-serv">Serves</label><input id="f-serv" inputmode="numeric" value="${esc(v.servings)}"></div><div><label for="f-prep">Time</label><input id="f-prep" value="${esc(v.prep)}" placeholder="45 min"></div></div>
+  <label for="f-ing">Ingredients <span class="hint">one per line, amount then a comma: 2 kg, chicken thighs</span></label><textarea id="f-ing">${esc((v.ingredients||[]).map(([q,i])=>q?q+", "+i:i).join("\n"))}</textarea>
+  <label for="f-steps">Recipe steps <span class="hint">one per line</span></label><textarea id="f-steps">${esc((v.steps||[]).join("\n"))}</textarea>
+  <label for="f-eq">Equipment <span class="hint">one per line</span></label><textarea id="f-eq" style="min-height:64px">${esc((v.equipment||[]).join("\n"))}</textarea>
+  <div class="facts"><button class="btn pri" type="submit">Save dish</button><button class="btn" type="button" id="cancel">Cancel</button></div></form>`;
+  $("sheet").classList.add("on");$("scrim").classList.add("on");
+  setTimeout(()=>$("f-name").focus(),60);
+  $("cancel").onclick=closeForm;
+  $("df").onsubmit=e=>{e.preventDefault();
+    const{meal}=find(form.d,form.m);if(!meal){closeForm();return}
+    const lines=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
     const data={name:$("f-name").value.trim(),by:$("f-by").value.trim(),tag:$("f-tag").value.trim(),desc:$("f-desc").value.trim(),servings:$("f-serv").value.trim(),prep:$("f-prep").value.trim(),
       ingredients:lines("f-ing").map(l=>{const i=l.indexOf(",");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:["",l]}),steps:lines("f-steps"),equipment:lines("f-eq")};
     if(!data.name)return;
-    let x=meal.dishes.find(y=>y.id===open.edit);
+    let x=meal.dishes.find(y=>y.id===form.x);
     if(x)Object.assign(x,data);else{x={id:uid(),...data};meal.dishes.push(x)}
-    delete open.edit;open.x=x.id;commit();
+    // Make sure the edited dish is visible: open its day, meal and the dish itself
+    view.o[form.d]=true;view.o[form.m]=true;view.o[x.id]=true;keepView();
+    const id=x.id;closeForm();commit();
+    document.querySelector(`.node[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:"nearest",behavior:"smooth"});
   };
 }
-
-function openSheet(d,m,x){open={d,m,x};renderSheet();$("sheet").classList.add("on");$("scrim").classList.add("on");setTimeout(()=>$("close").focus(),50)}
-function closeSheet(){open=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
+function closeForm(){form=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
 
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-  if(a==="meal")openSheet(b.dataset.d,b.dataset.m,"all");
-  else if(a==="dish")openSheet(b.dataset.d,b.dataset.m,b.dataset.x);
-  else if(a==="add"){openSheet(b.dataset.d,b.dataset.m,"all");open.edit=null;renderSheet()}
-  else if(a==="tab"){open.x=b.dataset.x;renderSheet()}
-  else if(a==="new"){open.edit=null;renderSheet()}
-  else if(a==="edit"){open.edit=b.dataset.x;renderSheet()}
-  else if(a==="deldish"){const{meal}=find(open.d,open.m);meal.dishes=meal.dishes.filter(x=>x.id!==b.dataset.x);open.x="all";commit()}
-  else if(a==="delday"){if(b.dataset.confirm){plan.days=plan.days.filter(d=>d.id!==b.dataset.d);commit()}else{b.dataset.confirm=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove day"}},3000)}}
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,ds=b.dataset;
+  if(a==="time")return;
+  if(a==="tog")toggle(b);
+  else if(a==="fold"){const n=toggle(b,false);if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:"start"})}
+  else if(a==="add")openForm(ds.d,ds.m);
+  else if(a==="edit")openForm(ds.d,ds.m,ds.x);
+  else if(a==="deldish"){
+    if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove"}},3000);return}
+    const{meal}=find(ds.d,ds.m);if(meal){meal.dishes=meal.dishes.filter(x=>x.id!==ds.x);commit()}
+  }
+  else if(a==="delday"){
+    if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove day";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove day"}},3000);return}
+    plan.days=plan.days.filter(d=>d.id!==ds.d);commit();
+  }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open)closeSheet();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".dish")){e.preventDefault();e.target.click()}});
-$("close").onclick=closeSheet;$("scrim").onclick=closeSheet;
+// The meal time sits inside the row header: typing a time mustn't fold the meal
+document.addEventListener("keydown",e=>{if(e.target.matches(".time-in")&&(e.key===" "||e.key==="Enter"))e.stopPropagation();if(e.key==="Escape"&&form)closeForm()},true);
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t.matches(".time-in"))return;
+  const{meal}=find(t.dataset.d,t.dataset.m);if(meal){meal.time=t.value;t.blur();commit()}
+});
+$("zoom").onclick=e=>{const b=e.target.closest("button");if(!b)return;view={z:+b.dataset.z,o:{}};keepView();render()};
+$("close").onclick=closeForm;$("scrim").onclick=closeForm;
 $("title").onchange=()=>{plan.title=$("title").value.trim()||"Our gathering";commit()};
 $("addDay").onclick=()=>{
-  const last=plan.days.map(d=>d.date).sort().pop();let d=last?parseDay(last):new Date();if(last)d.setDate(d.getDate()+1);
-  plan.days.push({id:uid(),date:localISO(d),meals:MEALS.map(([t])=>({id:uid(),type:t,time:"",dishes:[]}))});commit();
+  const last=plan.days.map(d=>d.date).sort().pop();const d=last?parseDay(last):new Date();if(last)d.setDate(d.getDate()+1);
+  const day={id:uid(),date:localISO(d),meals:MEALS.map(([t])=>({id:uid(),type:t,time:"",dishes:[]}))};
+  plan.days.push(day);view.o[day.id]=true;keepView();commit();
+  document.querySelector(`.node[data-id="${CSS.escape(day.id)}"]`)?.scrollIntoView({block:"start",behavior:"smooth"});
 };
 
-// Storage: a copy always lives in this browser. When config.js holds a Firebase config,
+// --- Storage: a copy always lives in this browser. When config.js holds a Firebase config,
 // the module script below connects and the shared plan in Firestore becomes the source of truth.
-// Each gathering is its own plan: the link's #name picks it (no #name means "main").
-const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"main";
 const KEY="lets-eat-plan-v1:"+planId;
 const status=t=>{$("sync").textContent=t};
 function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(planId==="main"?"lets-eat-plan-v1":""));if(p&&Array.isArray(p.days))return p}catch(_){}return null}
@@ -305,7 +359,7 @@ $("reset").onclick=()=>{
   const r=$("reset");
   if(!r.dataset.confirm){r.dataset.confirm=1;r.textContent=saver?"Tap again: resets for everyone":"Tap again to reset";setTimeout(()=>{delete r.dataset.confirm;r.textContent="Reset to sample"},3000);return}
   delete r.dataset.confirm;r.textContent="Reset to sample";
-  plan=sample();closeSheet();commit();
+  plan=sample();closeForm();commit();
 };
 addEventListener("hashchange",()=>location.reload());
 

@@ -1,10 +1,11 @@
 # Let's Eat
 
-A food planner for group trips and get-togethers, laid out as a vertical timeline. It goes day by day, each day splits into breakfast, lunch and dinner, and each meal lists its dishes.
+A food planner for group trips and get-togethers, laid out as a threaded tree. Days hold meals, meals hold dishes, and dishes hold their ingredients. Each level folds and unfolds, like comment threads on Reddit.
 
-- **Timeline:** days down the left, meals on the rail, and each dish shows who's making it.
-- **Drill down:** tap a meal to see a shopping list for the whole meal, the equipment it needs, and a tab for each dish with its ingredients, recipe steps, servings and time.
-- **Edit:** add or remove days and dishes, edit any dish, change meal times and rename the gathering.
+- **Fold any branch:** tap a row or its +/− to open or close it, or tap the thread line under a branch to fold everything inside it. Folded rows show a one-line summary.
+- **Zoom:** "Show" opens the whole plan to one level: Days, Meals, Dishes or Ingredients. What's open is remembered per person and isn't shared.
+- **Inside a dish:** cook, servings, time and ingredients, plus Recipe and Equipment sections that start folded. Each meal also has a combined shopping list.
+- **Edit:** add or remove days and dishes, edit a dish in a side panel, set meal times inline and rename the gathering.
 
 It's one static file (`index.html`) with no build step. Open it in a browser to run it locally.
 
