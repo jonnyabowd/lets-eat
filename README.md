@@ -6,8 +6,7 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 - **Date range:** pick a start and an end date and the timeline fills in one day for each, with breakfast, lunch and dinner (up to 31 days). Narrowing the range hides days but keeps their dishes, so widening it again brings them back.
 - **Fold any branch:** tap a row or its +/− to open or close it. Folded rows show a one-line summary.
 - **Zoom:** "Show" opens the whole plan to one level: Days, Meals, Dishes or Ingredients. What's open is remembered per person and isn't shared.
-- **Inside a dish:** cook, servings, time and ingredients, plus Recipe and Equipment sections that start folded. Each meal also has a combined shopping list.
-- **Edit:** add or remove dishes, edit a dish in a side panel and rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks and ingredients sit at the bottom of the page.
+- **Add dishes:** each meal card has a name field. Type a dish and press Add or Enter; the field clears so you can add the next one. Remove takes two taps. Rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks and ingredients sit at the bottom of the page.
 
 ## Look
 

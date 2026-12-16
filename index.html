@@ -104,22 +104,6 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost b{height:12px;border-radius:6px;background:var(--card)}
 @media(max-width:600px){.first{grid-template-columns:minmax(0,1fr);padding-top:28px}}
 .totals .sub{margin:14px 0 0;color:var(--mute);font-size:14px}
-/* sheet (dish form) */
-.scrim{position:fixed;inset:0;background:hsl(var(--h) var(--s) 3% / .75);opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);box-shadow:-8px 0 30px hsl(var(--h) var(--s) 2% / .6);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:3}
-.sheet.on{transform:none}
-.shd{padding:18px 20px 12px;border-bottom:4px solid var(--lc,var(--acc));display:flex;gap:12px;align-items:flex-start}
-.shd h2{font-size:30px}
-.shd p{margin:4px 0 0;color:var(--mute)}
-.shd .x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
-.sbody{overflow-y:auto;padding:4px 20px 40px;flex:1}
-form label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
-form .hint{font-weight:400;color:var(--mute);font-size:13px}
-form input,form textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-form textarea{min-height:96px;resize:vertical}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 /* single-line layout: every level sits on one rail, sized by depth instead of indented */
 .flat{--ind:0px}
 .flat .thread{display:none}
@@ -159,12 +143,20 @@ form textarea{min-height:96px;resize:vertical}
 .flat .L2 .add{margin:4px 0 6px -8px}
 .flat .L2 ol.steps,.flat .L2 ul.eq{padding-left:22px}
 .flat .L2 .empty{padding-top:2px}
+.dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.dish .n{font-weight:600;font-size:17px}
+.dish .link{flex:none;margin-right:-8px}
+.adddish{display:flex;gap:8px;padding:10px 0 4px}
+.adddish input{flex:1;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+.adddish input::placeholder{color:var(--mute);opacity:.8}
+.adddish input:focus{border-color:var(--acc);outline:0}
+.adddish .btn{min-height:44px}
 .ghost .gm{visibility:hidden}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
 @media(prefers-reduced-motion:reduce){.flat .L2>.row::after{transition:none}}
 @media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.seg button{padding:0 10px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
-@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}.zoom>span{display:none}}
-@media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.sheet,.scrim{transition:none}}
+@media(max-width:420px){.zoom>span{display:none}}
+@media(prefers-reduced-motion:reduce){.kids,.closed>.kids{transition:none}}
 </style>
 </head>
 <body>
@@ -187,11 +179,6 @@ form textarea{min-height:96px;resize:vertical}
   <div id="tree"></div>
   <footer class="totals" id="totals" hidden><div class="stats" id="stats"></div><p class="sub" id="sub"></p></footer>
 </main>
-<div class="scrim" id="scrim"></div>
-<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
-  <div class="shd"><div><h2 id="shTitle"></h2><p id="shSub"></p></div><button class="x" id="close" aria-label="Close">×</button></div>
-  <div class="sbody" id="sbody"></div>
-</aside>
 <script>
 {
 const MEALS=[["Breakfast","var(--bfast)","9:00"],["Lunch","var(--lunch)","13:00"],["Dinner","var(--dinner)","19:30"]];
@@ -205,7 +192,7 @@ const fmtDate=s=>parseDay(s).toLocaleDateString(undefined,{month:"short",day:"nu
 const fmtTime=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);const d=new Date();d.setHours(h,m);return d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
 const blank=()=>({title:"",start:"",end:"",days:[]});
 
-let plan=blank(),form=null;
+let plan=blank();
 const $=id=>document.getElementById(id);
 const mealColor=t=>(MEALS.find(x=>x[0]===t)||MEALS[2])[1];
 const plural=(n,w,p)=>n+" "+(n===1?w:(p||w+"s"));
@@ -233,12 +220,16 @@ function node(id,lvl,head,kids,o={}){
 
 function dishNode(day,meal,x){
   const ing=x.ingredients||[],st=x.steps||[],eq=x.equipment||[];
+  const del=`<button class="link" data-act="deldish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Remove</button>`;
+  // A dish is just a name for now; only dishes that already carry details can expand
+  if(!ing.length&&!st.length&&!eq.length&&!x.desc&&!x.by&&!x.servings&&!x.prep)
+    return`<div class="dish"><span class="n">${esc(x.name)}</span>${del}</div>`;
   const kids=`
     ${(x.servings||x.prep||x.by)?`<div class="meta">${x.by?`<span>Cook <b>${esc(x.by)}</b></span>`:""}${x.servings?`<span>Serves <b>${esc(x.servings)}</b></span>`:""}${x.prep?`<span>Time <b>${esc(x.prep)}</b></span>`:""}</div>`:""}
-    ${ing.length?`<ul class="ing">${ing.map(([q,i])=>`<li><span class="q" title="${esc(q)}">${esc(q)}</span><span>${esc(i)}</span></li>`).join("")}</ul>`:`<div class="empty">No ingredients yet</div>`}
+    ${ing.length?`<ul class="ing">${ing.map(([q,i])=>`<li><span class="q" title="${esc(q)}">${esc(q)}</span><span>${esc(i)}</span></li>`).join("")}</ul>`:""}
     ${st.length?node(x.id+"-r",4,`Recipe <span class="r">${plural(st.length,"step")}</span>`,`<ol class="steps">${st.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`,{extra:1}):""}
     ${eq.length?node(x.id+"-e",4,`Equipment <span class="r">${plural(eq.length,"item")}</span>`,`<ul class="eq">${eq.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`,{extra:1}):""}
-    <div class="acts"><button class="link" data-act="edit" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Edit dish</button><button class="link" data-act="deldish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Remove</button></div>`;
+    <div class="acts">${del}</div>`;
   return node(x.id,3,`<span class="n">${esc(x.name)}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:""}<span class="r who">${x.by?esc(x.by):"Unclaimed"}</span>`,kids,
     {sum:x.desc?"":esc(plural(ing.length,"ingredient")),after:x.desc?`<div class="desc">${esc(x.desc)}</div>`:""});
 }
@@ -251,8 +242,8 @@ function shopping(meal){
 
 function mealNode(day,meal){
   const shop=shopping(meal);
-  const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")||`<div class="empty">Nothing planned yet</div>`}
-    <button class="link add" data-act="add" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">+ Add dish</button>
+  const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
+    <form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="${meal.dishes.length?"Add another dish":"Add a dish"}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form>
     ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
   const head=`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
   return node(meal.id,2,head,kids,{lc:mealColor(meal.type),sum:esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet")});
@@ -282,7 +273,10 @@ function render(remote){
   const ings=new Set(all.flatMap(x=>(x.ingredients||[]).map(i=>i[1].toLowerCase())));
   $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"],[cooks.size,"cook"],[ings.size,"ingredient"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
   document.querySelectorAll("#zoom button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.z===view.z)));
+  const typing=document.activeElement?.closest?.(".adddish");
+  const keep=typing&&{m:typing.dataset.m,v:typing.dish.value};
   $("tree").innerHTML=days.length?days.map(dayNode).join(""):EMPTY;
+  if(keep){const i=document.querySelector(`.adddish[data-m="${CSS.escape(keep.m)}"] input`);if(i){i.value=keep.v;i.focus()}}
   $("tree").classList.toggle("is-empty",!days.length);
 }
 
@@ -298,57 +292,26 @@ function toggle(el,force){
   return n;
 }
 
-// --- Dish form in a side sheet
-function openForm(d,m,xid){
-  const{day,meal}=find(d,m);if(!meal)return;
-  const x=meal.dishes.find(y=>y.id===xid);form={d,m,x:xid};
-  $("sheet").style.setProperty("--lc",mealColor(meal.type));
-  $("shTitle").textContent=x?"Edit dish":"New dish";
-  $("shSub").textContent=meal.type+", "+fmtDay(day.date)+" "+fmtDate(day.date);
-  const v=x||{name:"",by:"",desc:"",servings:"",prep:"",ingredients:[],steps:[],equipment:[],tag:""};
-  $("sbody").innerHTML=`<form id="df">
-  <label for="f-name">Dish name</label><input id="f-name" required value="${esc(v.name)}" placeholder="e.g. Shakshuka">
-  <div class="row2"><div><label for="f-by">Who's making it</label><input id="f-by" value="${esc(v.by)}"></div><div><label for="f-tag">Diet note</label><input id="f-tag" value="${esc(v.tag)}" placeholder="Vegan, GF…"></div></div>
-  <label for="f-desc">Short description</label><input id="f-desc" value="${esc(v.desc)}">
-  <div class="row2"><div><label for="f-serv">Serves</label><input id="f-serv" inputmode="numeric" value="${esc(v.servings)}"></div><div><label for="f-prep">Time</label><input id="f-prep" value="${esc(v.prep)}" placeholder="45 min"></div></div>
-  <label for="f-ing">Ingredients <span class="hint">one per line, amount then a comma: 2 kg, chicken thighs</span></label><textarea id="f-ing">${esc((v.ingredients||[]).map(([q,i])=>q?q+", "+i:i).join("\n"))}</textarea>
-  <label for="f-steps">Recipe steps <span class="hint">one per line</span></label><textarea id="f-steps">${esc((v.steps||[]).join("\n"))}</textarea>
-  <label for="f-eq">Equipment <span class="hint">one per line</span></label><textarea id="f-eq" style="min-height:64px">${esc((v.equipment||[]).join("\n"))}</textarea>
-  <div class="facts"><button class="btn pri" type="submit">Save dish</button><button class="btn" type="button" id="cancel">Cancel</button></div></form>`;
-  $("sheet").classList.add("on");$("scrim").classList.add("on");
-  setTimeout(()=>$("f-name").focus(),60);
-  $("cancel").onclick=closeForm;
-  $("df").onsubmit=e=>{e.preventDefault();
-    const{meal}=find(form.d,form.m);if(!meal){closeForm();return}
-    const lines=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
-    const data={name:$("f-name").value.trim(),by:$("f-by").value.trim(),tag:$("f-tag").value.trim(),desc:$("f-desc").value.trim(),servings:$("f-serv").value.trim(),prep:$("f-prep").value.trim(),
-      ingredients:lines("f-ing").map(l=>{const i=l.indexOf(",");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:["",l]}),steps:lines("f-steps"),equipment:lines("f-eq")};
-    if(!data.name)return;
-    let x=meal.dishes.find(y=>y.id===form.x);
-    if(x)Object.assign(x,data);else{x={id:uid(),...data};meal.dishes.push(x)}
-    // Make sure the edited dish is visible: open its day, meal and the dish itself
-    view.o[form.d]=true;view.o[form.m]=true;view.o[x.id]=true;keepView();
-    const id=x.id;closeForm();commit();
-    document.querySelector(`.node[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:"nearest",behavior:"smooth"});
-  };
-}
-function closeForm(){form=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,ds=b.dataset;
   if(a==="tog")toggle(b);
   else if(a==="fold"){const n=toggle(b,false);if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:"start"})}
-  else if(a==="add")openForm(ds.d,ds.m);
-  else if(a==="edit")openForm(ds.d,ds.m,ds.x);
   else if(a==="pick"){const i=$("start");i.focus();try{i.showPicker()}catch(_){}}
   else if(a==="deldish"){
     if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove"}},3000);return}
     const{meal}=find(ds.d,ds.m);if(meal){meal.dishes=meal.dishes.filter(x=>x.id!==ds.x);commit()}
   }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&form)closeForm()});
+// Adding a dish: type a name, press Add or Enter; the field clears and stays ready for the next one
+document.addEventListener("submit",e=>{
+  const f=e.target.closest(".adddish");if(!f)return;e.preventDefault();
+  const name=f.dish.value.trim();if(!name)return;
+  const{meal}=find(f.dataset.d,f.dataset.m);if(!meal)return;
+  f.dish.value="";meal.dishes.push({id:uid(),name});commit();
+  const again=document.querySelector(`.adddish[data-m="${CSS.escape(f.dataset.m)}"] input`);if(again)again.focus();
+});
 $("zoom").onclick=e=>{const b=e.target.closest("button");if(!b)return;view={z:+b.dataset.z,o:{}};keepView();render()};
-$("close").onclick=closeForm;$("scrim").onclick=closeForm;
 // Saving the name must not redraw the timeline: leaving the field by tapping a button would lose that tap
 $("title").onchange=()=>{plan.title=$("title").value.trim();commit(true)};
 // --- Date range: the start and end pickers decide which days the timeline shows.
