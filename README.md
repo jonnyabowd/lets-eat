@@ -2,7 +2,7 @@
 
 A food planner for group trips and get-togethers, laid out as a threaded tree. Days hold meals, meals hold dishes, and dishes hold their ingredients. Each level folds and unfolds, like comment threads on Reddit.
 
-- **One timeline:** every level sits on a single rail and expands straight down. Days and meals have outlined markers on the rail.
+- **One timeline:** days sit on a single rail with outlined markers. Each day holds its breakfast, lunch and dinner as separate rounded cards stacked underneath. Tap a card to open or close it.
 - **Date range:** pick a start and an end date and the timeline fills in one day for each, with breakfast, lunch and dinner (up to 31 days). Narrowing the range hides days but keeps their dishes, so widening it again brings them back.
 - **Fold any branch:** tap a row or its +/− to open or close it. Folded rows show a one-line summary.
 - **Zoom:** "Show" opens the whole plan to one level: Days, Meals, Dishes or Ingredients. What's open is remembered per person and isn't shared.

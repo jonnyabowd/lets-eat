@@ -139,6 +139,29 @@ form textarea{min-height:96px;resize:vertical}
 .flat .L3 .desc,.flat .meta,.flat .empty{padding-left:36px;margin-left:0}
 .flat ol.steps,.flat ul.eq{padding-left:54px}
 .flat .L2>.row{padding-top:12px}
+/* meals as stroked, rounded cards stacked under their day, off the rail */
+.flat .L2{margin:10px 0 0 36px;border:1px solid var(--line);border-radius:14px}
+.flat .L2>.row{position:relative;padding:0}
+.flat .L2>.row .tog{display:none}
+.flat .L2>.row .head{padding:14px 46px 14px 16px;border-radius:13px}
+.flat .L2>.row .head:hover{background:var(--card)}
+.flat .L2>.row::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;pointer-events:none}
+.flat .L2:not(.closed)>.row::after{top:26px;transform:rotate(-135deg)}
+.flat .L2>.kids>.in{padding:0 16px}
+.flat .L2>.kids>.in>:last-child{margin-bottom:10px}
+.flat .L2>.kids>.in>.node{border-top:1px solid var(--line)}
+.flat .L2 .tog{display:none}
+.flat .L2 .L3>.row,.flat .L2 .L4>.row{padding:10px 0 6px}
+.flat .L2 .desc,.flat .L2 .meta,.flat .L2 .empty{padding-left:0;margin-left:0}
+.flat .L2 .desc{margin-top:-2px}
+.flat .L2 .ing li{margin-left:0}
+.flat .L2 .acts{padding-left:0;margin-left:-8px}
+.flat .L2 .add{margin:4px 0 6px -8px}
+.flat .L2 ol.steps,.flat .L2 ul.eq{padding-left:22px}
+.flat .L2 .empty{padding-top:2px}
+.ghost .gm{visibility:hidden}
+.ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
+@media(prefers-reduced-motion:reduce){.flat .L2>.row::after{transition:none}}
 @media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.seg button{padding:0 10px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}.zoom>span{display:none}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.sheet,.scrim{transition:none}}
