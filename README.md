@@ -6,7 +6,7 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 - **Fold any branch:** tap a row or its +/− to open or close it. In nested view you can also tap a thread line to fold everything inside it. Folded rows show a one-line summary.
 - **Zoom:** "Show" opens the whole plan to one level: Days, Meals, Dishes or Ingredients. What's open is remembered per person and isn't shared.
 - **Inside a dish:** cook, servings, time and ingredients, plus Recipe and Equipment sections that start folded. Each meal also has a combined shopping list.
-- **Edit:** add or remove days and dishes, edit a dish in a side panel, set meal times inline and rename the gathering.
+- **Edit:** add or remove days and dishes, edit a dish in a side panel and rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks, ingredients and people sit at the bottom of the page.
 
 ## Look
 
