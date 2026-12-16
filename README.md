@@ -2,11 +2,12 @@
 
 A food planner for group trips and get-togethers, laid out as a threaded tree. Days hold meals, meals hold dishes, and dishes hold their ingredients. Each level folds and unfolds, like comment threads on Reddit.
 
-- **One timeline:** by default every level sits on a single rail and expands straight down. Marker size and fill show the level: solid for days and meals, outlined and smaller for dishes and their sections. "Nested view" switches to an indented, threaded layout, and each person's choice is remembered in their browser.
-- **Fold any branch:** tap a row or its +/− to open or close it. In nested view you can also tap a thread line to fold everything inside it. Folded rows show a one-line summary.
+- **One timeline:** every level sits on a single rail and expands straight down. Days and meals have outlined markers on the rail.
+- **Date range:** pick a start and an end date and the timeline fills in one day for each, with breakfast, lunch and dinner (up to 31 days). Narrowing the range hides days but keeps their dishes, so widening it again brings them back.
+- **Fold any branch:** tap a row or its +/− to open or close it. Folded rows show a one-line summary.
 - **Zoom:** "Show" opens the whole plan to one level: Days, Meals, Dishes or Ingredients. What's open is remembered per person and isn't shared.
 - **Inside a dish:** cook, servings, time and ingredients, plus Recipe and Equipment sections that start folded. Each meal also has a combined shopping list.
-- **Edit:** add or remove days and dishes, edit a dish in a side panel and rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks, ingredients and people sit at the bottom of the page.
+- **Edit:** add or remove dishes, edit a dish in a side panel and rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks, ingredients and people sit at the bottom of the page.
 
 ## Look
 

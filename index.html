@@ -39,6 +39,10 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .sync{font-size:14px;color:var(--mute);padding:10px 0 0}
+.range{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.range label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600;color:var(--mute)}
+.range input{font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.range input::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
 .btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
 .btn:hover{border-color:var(--ink)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
@@ -140,9 +144,9 @@ form textarea{min-height:96px;resize:vertical}
     <div class="zoom"><span>Show</span><div class="seg" id="zoom" role="group" aria-label="Detail level">
       <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button><button data-z="4">Ingredients</button>
     </div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="link" id="layout"></button><button class="link" id="reset">Reset to sample</button><button class="btn" id="addDay">Add a day</button></div>
+    <div class="range"><label>Start<input type="date" id="start"></label><label>End<input type="date" id="end"></label></div>
   </div>
-  <div class="sync" id="sync"></div>
+  <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
   <footer class="totals"><div class="stats" id="stats"></div><p class="sub" id="sub"></p></footer>
 </main>
@@ -199,11 +203,7 @@ const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"m
 const VKEY="lets-eat-view:"+planId;
 let view={z:3,o:{}};
 try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view=v}catch(_){}
-const LKEY="lets-eat-layout";
-let flat=true;try{flat=localStorage.getItem(LKEY)!=="nested"}catch(_){}
-const applyLayout=()=>{document.body.classList.toggle("flat",flat);$("layout").textContent=flat?"Nested view":"Single line view"};
-applyLayout();
-$("layout").onclick=()=>{flat=!flat;try{localStorage.setItem(LKEY,flat?"flat":"nested")}catch(_){}applyLayout()};
+document.body.classList.add("flat");
 const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_){}};
 // Recipe, equipment and shopping lists start folded at every level; open them by tapping.
 const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&lvl<view.z;
@@ -247,21 +247,24 @@ function mealNode(day,meal){
 }
 
 function dayNode(day){
-  const kids=day.meals.map(m=>mealNode(day,m)).join("")+`<div class="acts" style="padding-left:0;margin-left:0"><button class="link" data-act="delday" data-d="${esc(day.id)}">Remove day</button></div>`;
+  const kids=day.meals.map(m=>mealNode(day,m)).join("");
   return node(day.id,1,`<h2>${esc(fmtDay(day.date))}</h2><span class="r">${esc(fmtDate(day.date))}</span>`,kids,
     {sum:esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.length+")":"")).join(" · "))});
 }
 
 function render(remote){
   if(document.activeElement!==$("title"))$("title").value=plan.title||"";
-  const all=plan.days.flatMap(d=>d.meals.flatMap(m=>m.dishes));
+  const days=shown(),[a,b]=range();
+  if(document.activeElement!==$("start"))$("start").value=a;
+  if(document.activeElement!==$("end"))$("end").value=b;
+  $("end").min=a;
+  const all=days.flatMap(d=>d.meals.flatMap(m=>m.dishes));
   const cooks=new Set(all.map(x=>x.by).filter(Boolean));
-  const ds=plan.days.map(d=>d.date).sort();
-  $("sub").textContent=ds.length?fmtDate(ds[0])+(ds.length>1?" to "+fmtDate(ds[ds.length-1]):""):"No days yet";
+  $("sub").textContent=fmtDate(a)+(b!==a?" to "+fmtDate(b):"");
   const ings=new Set(all.flatMap(x=>(x.ingredients||[]).map(i=>i[1].toLowerCase())));
-  $("stats").innerHTML=[[plan.days.length,"days"],[plan.days.reduce((a,d)=>a+d.meals.length,0),"meals"],[all.length,"dishes"],[cooks.size,"cooks"],[ings.size,"ingredients"],[plan.guests||0,"people"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"],[cooks.size,"cook"],[ings.size,"ingredient"],[plan.guests||0,"person","people"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
   document.querySelectorAll("#zoom button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.z===view.z)));
-  $("tree").innerHTML=plan.days.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(dayNode).join("")||`<p class="empty" style="padding-left:0">No days yet. Add one to start.</p>`;
+  $("tree").innerHTML=days.map(dayNode).join("");
 }
 
 const find=(d,m)=>{const day=plan.days.find(x=>x.id===d);return{day,meal:day&&day.meals.find(x=>x.id===m)}};
@@ -322,26 +325,38 @@ document.addEventListener("click",e=>{
     if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove"}},3000);return}
     const{meal}=find(ds.d,ds.m);if(meal){meal.dishes=meal.dishes.filter(x=>x.id!==ds.x);commit()}
   }
-  else if(a==="delday"){
-    if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove day";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove day"}},3000);return}
-    plan.days=plan.days.filter(d=>d.id!==ds.d);commit();
-  }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&form)closeForm()});
 $("zoom").onclick=e=>{const b=e.target.closest("button");if(!b)return;view={z:+b.dataset.z,o:{}};keepView();render()};
 $("close").onclick=closeForm;$("scrim").onclick=closeForm;
 $("title").onchange=()=>{plan.title=$("title").value.trim()||"Our gathering";commit()};
-$("addDay").onclick=()=>{
-  const last=plan.days.map(d=>d.date).sort().pop();const d=last?parseDay(last):new Date();if(last)d.setDate(d.getDate()+1);
-  const day={id:uid(),date:localISO(d),meals:MEALS.map(([t])=>({id:uid(),type:t,time:"",dishes:[]}))};
-  plan.days.push(day);view.o[day.id]=true;keepView();commit();
-  document.querySelector(`.node[data-id="${CSS.escape(day.id)}"]`)?.scrollIntoView({block:"start",behavior:"smooth"});
-};
+// --- Date range: the start and end pickers decide which days the timeline shows.
+// Days outside the range are kept, not deleted, so widening the range again brings back their dishes.
+const MAXDAYS=31;
+function range(){
+  if(!plan.start||!plan.end){const ds=plan.days.map(d=>d.date).sort();const t=localISO(new Date());plan.start=plan.start||ds[0]||t;plan.end=plan.end||ds[ds.length-1]||plan.start}
+  return[plan.start,plan.end];
+}
+function dates(a,b){const out=[],d=parseDay(a),e=parseDay(b);while(d<=e&&out.length<MAXDAYS){out.push(localISO(d));d.setDate(d.getDate()+1)}return out}
+function fillDays(){
+  const[a,b]=range(),have=new Set(plan.days.map(d=>d.date));
+  dates(a,b).forEach(date=>{if(!have.has(date))plan.days.push({id:uid(),date,meals:MEALS.map(([t])=>({id:uid(),type:t,time:"",dishes:[]}))})});
+}
+const shown=()=>{const[a,b]=range();const set=new Set(dates(a,b));return plan.days.filter(d=>set.has(d.date)).sort((x,y)=>x.date.localeCompare(y.date))};
+function setRange(which){
+  let a=$("start").value,b=$("end").value;if(!a||!b){render();return}
+  // keep start <= end: moving one past the other drags the other along
+  if(a>b){if(which==="start")b=a;else a=b}
+  const cap=parseDay(a);cap.setDate(cap.getDate()+MAXDAYS-1);if(parseDay(b)>cap)b=localISO(cap);
+  plan.start=a;plan.end=b;fillDays();commit();
+}
+$("start").onchange=()=>setRange("start");$("end").onchange=()=>setRange("end");
 
 // --- Storage: a copy always lives in this browser. When config.js holds a Firebase config,
 // the module script below connects and the shared plan in Firestore becomes the source of truth.
 const KEY="lets-eat-plan-v1:"+planId;
-const status=t=>{$("sync").textContent=t};
+// Routine save messages stay hidden; only problems show
+const status=(t,problem)=>{$("sync").textContent=problem?t:"";$("sync").hidden=!problem};
 function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(planId==="main"?"lets-eat-plan-v1":""));if(p&&Array.isArray(p.days))return p}catch(_){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(plan));return true}catch(_){return false}}
 let saver=null,pending=0;
@@ -349,35 +364,29 @@ let saver=null,pending=0;
 function push(){
   if(!saver)return;
   pending++;status("Saving…");
-  saver(plan).then(()=>{if(!--pending)status("Saved for everyone")}).catch(()=>{pending--;status("Couldn't save to the shared plan. Saved in this browser.")});
+  saver(plan).then(()=>{if(!--pending)status("Saved for everyone")}).catch(()=>{pending--;status("Couldn't save to the shared plan. Saved in this browser.",true)});
 }
 function commit(){
   render();
   const ok=save();
-  if(saver)push();else status(ok?"Saved in this browser":"Couldn't save in this browser");
+  if(saver)push();else status(ok?"":"Couldn't save in this browser",!ok);
 }
 
 window.letsEat={
-  planId,status,
+  planId,status:t=>status(t,true),
   connect(fn){saver=fn;status("Connecting to the shared plan…")},
   remote(p){
     if(!p||!Array.isArray(p.days))return;
-    plan=p;save();render(true);status("Shared plan, live");
+    plan=p;save();render(true);status("");
   },
   seed(){push()}
 };
 
-$("reset").onclick=()=>{
-  const r=$("reset");
-  if(!r.dataset.confirm){r.dataset.confirm=1;r.textContent=saver?"Tap again: resets for everyone":"Tap again to reset";setTimeout(()=>{delete r.dataset.confirm;r.textContent="Reset to sample"},3000);return}
-  delete r.dataset.confirm;r.textContent="Reset to sample";
-  plan=sample();closeForm();commit();
-};
 addEventListener("hashchange",()=>location.reload());
 
 const saved=load();
-if(saved){plan=saved;status("Saved in this browser")}
-else status("Sample plan. Edits save in this browser.");
+if(saved)plan=saved;
+fillDays();
 render();
 }
 </script>
