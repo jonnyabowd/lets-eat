@@ -7,11 +7,13 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 - **Fold any branch:** tap a row or its +/− to open or close it. Folded rows show a one-line summary.
 - **Zoom:** "Show" opens the whole plan to one level: Days, Meals, Dishes or Ingredients. What's open is remembered per person and isn't shared.
 - **Inside a dish:** cook, servings, time and ingredients, plus Recipe and Equipment sections that start folded. Each meal also has a combined shopping list.
-- **Edit:** add or remove dishes, edit a dish in a side panel and rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks, ingredients and people sit at the bottom of the page.
+- **Edit:** add or remove dishes, edit a dish in a side panel and rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks and ingredients sit at the bottom of the page.
 
 ## Look
 
 The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The type is Manrope throughout.
+
+A new plan starts empty: no trip name and no dates, with a prompt to choose dates. Plans are saved under the browser key `lets-eat-plan-v2`; plans saved under the old key with sample data aren't loaded.
 
 It's one static file (`index.html`) with no build step. Open it in a browser to run it locally.
 
