@@ -33,10 +33,10 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:16px 24px}
 .stat b{display:block;font-family:Manrope,system-ui,sans-serif;font-size:30px;font-weight:800;line-height:1;color:var(--acc)}
 .stat span{font-size:14px;color:var(--mute)}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
-.zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.zoom>span{font-size:14px;font-weight:600;color:var(--mute)}
-.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.zoom{display:flex;flex-direction:column;gap:2px}
+.zoom>span{font-size:13px;font-weight:600;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
 .seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .sync{font-size:14px;color:var(--mute);padding:10px 0 0}
@@ -154,8 +154,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost .gm{visibility:hidden}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
 @media(prefers-reduced-motion:reduce){.flat .L2>.row::after{transition:none}}
-@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.seg button{padding:0 10px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
-@media(max-width:420px){.zoom>span{display:none}}
+@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids{transition:none}}
 </style>
 </head>
@@ -170,10 +169,10 @@ ol.steps li,ul.eq li{margin:3px 0}
 </header>
 <main class="wrap">
   <div class="bar">
-    <div class="zoom"><span>Show</span><div class="seg" id="zoom" role="group" aria-label="Detail level">
-      <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button><button data-z="4">Ingredients</button>
-    </div></div>
     <div class="range"><label>Start<input type="date" id="start"></label><label>End<input type="date" id="end"></label></div>
+    <div class="zoom"><span id="showLbl">Show</span><div class="seg" id="zoom" role="group" aria-labelledby="showLbl">
+      <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button>
+    </div></div>
   </div>
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
@@ -201,7 +200,7 @@ const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"m
 // --- Fold state: a detail level for the whole tree, plus per-row overrides. Kept per viewer, not shared.
 const VKEY="lets-eat-view:"+planId;
 let view={z:3,o:{}};
-try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view=v}catch(_){}
+try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view={z:Math.min(v.z,3),o:v.o||{}}}catch(_){}
 document.body.classList.add("flat");
 const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_){}};
 // Recipe, equipment and shopping lists start folded at every level; open them by tapping.
