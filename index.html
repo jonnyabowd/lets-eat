@@ -13,13 +13,13 @@
    IDEA a threaded outline, like a comment thread: day > meal > dish > ingredients, each branch folds away
    PICTURE the tree itself: thread lines in shades of one green, +/- toggles, one-line summaries when folded
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
-   TYPE Rubik throughout, 800 for titles and figures, 700 for headings; sizes on a 4px scale
+   TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Jockey One for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
 :root{color-scheme:dark;--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Rubik,system-ui,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -34,7 +34,7 @@ header .plate{font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.1
 .emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(420px,70vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px hsl(var(--h) var(--s) 2% / .6)}
 .emojis[hidden]{display:none}
 #emojiGrid{overflow-y:auto;padding:6px 10px 8px}
-.emojis h4{margin:10px 4px 4px;font-size:12px;font-weight:600;color:var(--mute)}
+.emojis h4{margin:10px 4px 4px;font-size:12px;font-weight:500;color:var(--mute)}
 .emojis .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 .emojis .grid button{height:42px;border:1px solid transparent;border-radius:10px;background:none;font-size:24px;line-height:1;padding:0}
 @media(hover:hover){.emojis .grid button:hover{background:var(--card)}}
@@ -42,7 +42,7 @@ header .plate{font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.1
 .emojis .any{display:flex;gap:6px;align-items:center;padding:10px;border-top:1px solid var(--line)}
 .emojis .any input{flex:1;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .emojis .any input:focus{border-color:var(--acc);outline:0}
-header input.title{font-weight:600;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Rubik,system-ui,sans-serif;font-size:20px;line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
+header input.title{font-weight:500;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Rubik,system-ui,sans-serif;font-size:20px;line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
 header input.title::placeholder{color:var(--acc);opacity:.6}
 @media(hover:hover){header input.title:hover{border-bottom-color:hsl(var(--h) var(--s) 93% / .5)}}
 /* Until the trip has a name, and while it's being edited, it looks like a field; once named it's plain text */
@@ -50,7 +50,7 @@ header input.title:placeholder-shown,header input.title:focus{border:1px solid v
 header input.title:focus{border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:16px 24px}
-.stat b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:32px;font-weight:800;line-height:1;color:var(--acc)}
+.stat b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:32px;font-weight:700;line-height:1;color:var(--acc)}
 .stat span{font-size:12px;color:var(--mute)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--line)}
 /* show/hide in the bar with the same timing as rows: grow then fade in, fade out then shrink */
@@ -64,7 +64,7 @@ header input.title:focus{border-color:var(--acc)}
 #zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
-.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:600;color:var(--mute)}
+.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:500;color:var(--mute)}
 .seg{position:relative}
 /* one green pill sits behind the buttons and slides to whichever is pressed */
 .seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--acc);transition:transform .22s cubic-bezier(.3,.7,.2,1)}
@@ -75,7 +75,7 @@ header input.title:focus{border-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){.seg::before,.seg button{transition:none}}
 .sync{font-size:12px;color:var(--mute);padding:10px 0 0}
 .range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
-.range .to{color:var(--mute);font-size:16px;font-weight:600;display:flex;align-items:center}
+.range .to{color:var(--mute);font-size:16px;font-weight:500;display:flex;align-items:center}
 .range input{width:100%;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .range input::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
 /* iOS Safari gives date fields a fixed intrinsic width that ignores the grid; drop native styling so they shrink to fit */
@@ -83,10 +83,10 @@ header input.title:focus{border-color:var(--acc)}
 .range input::-webkit-date-and-time-value{text-align:center;margin:0}
 .range input::-webkit-datetime-edit{display:inline-flex;justify-content:center;width:100%}
 .range input::-webkit-datetime-edit{padding:0}
-.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:12px}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:12px}
 @media(hover:hover){.btn:hover{border-color:var(--ink)}}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.link{border:0;background:none;color:var(--mute);font-size:16px;font-weight:600;min-height:36px;padding:0 8px;border-radius:8px}
+.link{border:0;background:none;color:var(--mute);font-size:16px;font-weight:500;min-height:36px;padding:0 8px;border-radius:8px}
 .link:hover{color:var(--ink);background:var(--card)}
 .fetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .fetti span{position:absolute;top:0;line-height:1;margin-left:-.5em}
@@ -95,7 +95,7 @@ header input.title:focus{border-color:var(--acc)}
 #tree{padding:8px 0 24px}
 .node{position:relative}
 .row{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
-.tog{flex:none;width:28px;height:28px;margin:2px 0;border-radius:50%;border:1.5px solid var(--lc,var(--ink));background:var(--bg);color:var(--lc,var(--ink));font:600 16px/1 Rubik,system-ui,sans-serif;display:grid;place-items:center;padding:0;position:relative}
+.tog{flex:none;width:28px;height:28px;margin:2px 0;border-radius:50%;border:1.5px solid var(--lc,var(--ink));background:var(--bg);color:var(--lc,var(--ink));font:500 16px/1 Rubik,system-ui,sans-serif;display:grid;place-items:center;padding:0;position:relative}
 .tog::after{content:"";position:absolute;inset:-8px}
 .tog:hover{background:var(--lc,var(--ink));color:var(--bg)}
 .head{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;text-align:left;background:none;border:0;padding:3px 0;border-radius:6px}
@@ -127,18 +127,18 @@ body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:"Jockey One"
 body:not(.mealfocus) .L1>.row h2{transform:translateY(-20%)}
 body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-7px)}
 body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
-.L3>.row .n{font-weight:600;font-size:16px}
+.L3>.row .n{font-weight:500;font-size:16px}
 .L3>.row .who{color:var(--mute);font-size:12px;white-space:nowrap}
 .L3 .desc{color:var(--mute);font-size:16px;margin:-4px 0 4px 36px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);vertical-align:1px}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);vertical-align:1px}
 .L4>.row{padding:3px 0}
 .L4 .tog{width:22px;height:22px;font-size:16px;margin:1px 3px}
-.L4>.row .head{font-size:16px;font-weight:600}
+.L4>.row .head{font-size:16px;font-weight:500}
 .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:12px;padding:0 0 6px 36px}
-.meta b{color:var(--ink);font-weight:600}
+.meta b{color:var(--ink);font-weight:500}
 .ing{list-style:none;margin:0;padding:0 0 4px}
 .ing li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:5px 0 5px 36px;border-bottom:1px dashed var(--line);font-size:16px}
-.ing .q{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ing .q{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ol.steps,ul.eq{margin:0;padding:2px 0 8px 52px;font-size:16px}
 ol.steps li,ul.eq li{margin:3px 0}
 .empty{color:var(--mute);font-style:italic;font-size:16px;padding:4px 0 4px 36px}
@@ -204,8 +204,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L1[data-done].closed>.row .tog,.flat .L1[data-done].closed>.row .tog:hover{color:var(--ink)}
 .flat .L1[data-done].closed>.row .tog .ic{width:67.5%;height:67.5%}
 .sum .done .ic{width:.8em;height:.8em;margin-right:.3em;vertical-align:-.05em}
-.dish .n{flex:1;text-align:left;font-weight:600;font-size:16px;background:none;border:0;padding:6px 0;color:var(--ink);cursor:text;border-radius:6px}
-.nameedit{flex:1;font-size:16px;font-weight:600;min-height:40px;margin:-2px 0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
+.dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:6px 0;color:var(--ink);cursor:text;border-radius:6px}
+.nameedit{flex:1;font-size:16px;font-weight:500;min-height:40px;margin:-2px 0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
 .dish .link{flex:none;margin-right:-8px;font-size:12px}
 .adddish{display:flex;gap:8px;padding:10px 0 4px}
 .addwrap.collapsed .adddish,.addwrap:not(.collapsed) .morefood{display:none}
