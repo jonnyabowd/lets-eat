@@ -61,8 +61,8 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 #zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
-.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:500;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.seg button{border:1px solid transparent;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);border-color:var(--line);color:var(--ink)}
 .sync{font-size:12px;color:var(--mute);padding:10px 0 0}
 .range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
 .range .to{color:var(--mute);font-size:16px;font-weight:500}
@@ -73,7 +73,7 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .range input::-webkit-date-and-time-value{text-align:left;margin:0}
 .range input::-webkit-datetime-edit{padding:0}
 .btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:12px}
-.btn:hover{border-color:var(--ink)}
+@media(hover:hover){.btn:hover{border-color:var(--ink)}}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .link{border:0;background:none;color:var(--mute);font-size:16px;font-weight:500;min-height:36px;padding:0 8px;border-radius:8px}
 .link:hover{color:var(--ink);background:var(--card)}
@@ -178,11 +178,11 @@ ol.steps li,ul.eq li{margin:3px 0}
 .dish::before{transform:translateY(-50%);font-size:24px;font-weight:400}
 .dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:6px 0;color:var(--ink);cursor:text;border-radius:6px}
 .nameedit{flex:1;font-size:16px;font-weight:500;min-height:40px;margin:-2px 0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
-.dish .link{flex:none;margin-right:-8px}
+.dish .btn{flex:none}
 .adddish{display:flex;gap:8px;padding:10px 0 4px}
 .addwrap.collapsed .adddish,.addwrap:not(.collapsed) .morefood{display:none}
-.morefood{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 2px -8px;text-align:left}
-.morefood .gl{margin-top:-3px;font-size:32px;font-weight:400}
+.morefood{display:inline-flex;align-items:center;gap:4px;margin:4px 0 8px;padding:0 16px 0 8px}
+.morefood .gl{margin:-2px 0 0;font-size:24px;font-weight:400;color:inherit}
 .adddish input{flex:1;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .adddish input::placeholder{color:var(--mute);opacity:.8}
 .adddish input:focus{border-color:var(--acc);outline:0}
@@ -273,7 +273,7 @@ function node(id,lvl,head,kids,o={}){
 
 function dishNode(day,meal,x){
   const ing=x.ingredients||[],st=x.steps||[],eq=x.equipment||[];
-  const del=`<button class="link" data-act="deldish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Remove</button>`;
+  const del=`<button class="btn" type="button" data-act="deldish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">Remove</button>`;
   // A dish is just a name for now; only dishes that already carry details can expand
   if(!ing.length&&!st.length&&!eq.length&&!x.desc&&!x.by&&!x.servings&&!x.prep)
     return`<div class="dish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}"><button class="n" type="button" data-act="editname" aria-label="Edit ${esc(x.name)}">${esc(x.name)}</button>${del}</div>`;
@@ -300,7 +300,7 @@ const daySum=day=>esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.len
 function mealNode(day,meal){
   const shop=shopping(meal);
   const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
-    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more"><span class="gl" aria-hidden="true">+</span>More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
+    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="btn morefood" type="button" data-act="more"><span class="gl" aria-hidden="true">+</span>More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
     ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
   return node(meal.id,2,mealHead(meal),kids,{lc:mealColor(meal.type),sum:mealSum(meal)});
 }
