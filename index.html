@@ -114,6 +114,10 @@ header input.title:focus{border-color:var(--acc)}
 .mealfocus .L2>.row h3{font-size:36px}
 /* whichever level is in focus also gets the heaviest weight */
 body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:"Jockey One",Manrope,sans-serif;font-weight:400;letter-spacing:0}
+/* the big day names sit low beside their circle; lift them a quarter of their height */
+body:not(.mealfocus) .L1>.row h2{transform:translateY(-25%)}
+body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-9px)}
+body:not(.mealfocus) .L1>.row .sum{margin-top:-9px}
 .L3>.row .n{font-weight:600;font-size:16px}
 .L3>.row .who{color:var(--mute);font-size:12px;white-space:nowrap}
 .L3 .desc{color:var(--mute);font-size:16px;margin:-4px 0 4px 36px}
