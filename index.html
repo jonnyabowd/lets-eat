@@ -243,7 +243,7 @@ const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&lvl<view.z;
 function node(id,lvl,head,kids,o={}){
   const op=isOpen(id,lvl,o.extra);
   const lc=o.lc?` style="--lc:${o.lc}"`:"";
-  return`<div class="node L${lvl}${op?"":" closed"}" data-id="${esc(id)}"${lc}>
+  return`<div class="node L${lvl}${op?"":" closed"}" data-id="${esc(id)}" data-lvl="${lvl}"${o.extra?' data-extra="1"':""}${lc}>
     <div class="row"><button class="tog" data-act="tog" aria-label="${op?"Collapse":"Expand"}" aria-expanded="${op}">${op?"−":"+"}</button>
     <button class="head" data-act="tog" aria-expanded="${op}">${head}${o.sum?`<span class="sum">${o.sum}</span>`:""}</button>${o.rowEnd||""}</div>
     ${o.after||""}
@@ -319,12 +319,15 @@ function render(remote){
 
 const find=(d,m)=>{const day=plan.days.find(x=>x.id===d);return{day,meal:day&&day.meals.find(x=>x.id===m)}};
 
-function toggle(el,force){
-  const n=el.closest(".node");if(!n)return;
-  const op=force??n.classList.contains("closed");
+function setOpen(n,op){
   n.classList.toggle("closed",!op);
   n.querySelectorAll(":scope>.row [aria-expanded]").forEach(b=>b.setAttribute("aria-expanded",op));
   const t=n.querySelector(":scope>.row .tog");t.textContent=op?"−":"+";t.setAttribute("aria-label",op?"Collapse":"Expand");
+}
+function toggle(el,force){
+  const n=el.closest(".node");if(!n)return;
+  const op=force??n.classList.contains("closed");
+  setOpen(n,op);
   view.o[n.dataset.id]=op;keepView();
   return n;
 }
@@ -348,7 +351,12 @@ document.addEventListener("submit",e=>{
   f.dish.value="";meal.dishes.push({id:uid(),name});commit();
   const again=document.querySelector(`.adddish[data-m="${CSS.escape(f.dataset.m)}"] input`);if(again)again.focus();
 });
-$("zoom").onclick=e=>{const b=e.target.closest("button");if(!b)return;view={z:+b.dataset.z,o:{}};keepView();render()};
+$("zoom").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  view={z:+b.dataset.z,o:{}};keepView();
+  document.querySelectorAll("#zoom button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  document.querySelectorAll("#tree .node").forEach(n=>setOpen(n,isOpen(n.dataset.id,+n.dataset.lvl,n.dataset.extra)));
+};
 // Saving the name must not redraw the timeline: leaving the field by tapping a button would lose that tap
 $("title").onchange=()=>{plan.title=$("title").value.trim();commit(true)};
 
