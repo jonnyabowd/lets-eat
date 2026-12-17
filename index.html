@@ -27,7 +27,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 header h1{font-size:44px;font-family:"Jockey One",Rubik,sans-serif;font-weight:400;letter-spacing:0}
-header .plate{font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
+header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
 @media(hover:hover){header .plate:hover{background:hsl(var(--h) var(--s) 16%)}}
 .titlewrap{position:relative}
 /* emoji picker: a small panel under the title */
@@ -149,6 +149,9 @@ ol.steps li,ul.eq li{margin:3px 0}
 .add{margin:2px 0 6px 28px}
 .totals{border-top:1px solid var(--line);padding:22px 0 56px}
 .totals[hidden]{display:none}
+.totals .trip{margin:0 0 16px;font-size:16px;font-weight:500}
+.totals .trip span{color:var(--mute)}
+.totals .trip b{font-weight:500;color:var(--ink)}
 .flat #tree.is-empty::before{display:none}
 /* first-time empty state: a faint outline of the timeline to come */
 .first{overflow:hidden;padding-top:24px;-webkit-mask-image:linear-gradient(#000 0%,transparent 100%);mask-image:linear-gradient(#000 0%,transparent 100%)}
@@ -252,7 +255,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   </div>
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
-  <footer class="totals" id="totals" hidden><div class="stats" id="stats"></div><p class="sub" id="sub"></p></footer>
+  <footer class="totals" id="totals" hidden><p class="trip"><span>Trip stats:</span> <b id="tripName"></b></p><div class="stats" id="stats"></div><p class="sub" id="sub"></p></footer>
 </main>
 <script>
 {
@@ -387,6 +390,7 @@ function renderTotals(){
   const all=days.flatMap(d=>d.meals.flatMap(m=>m.dishes));
   $("sub").textContent=a?fmtDate(a)+(b!==a?" to "+fmtDate(b):""):"";
   $("totals").hidden=!days.length;
+  $("tripName").textContent=plan.title||"";
   $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
 }
 
@@ -505,7 +509,7 @@ $("zoom").onclick=e=>{
   document.querySelectorAll("#tree .node").forEach(n=>setOpen(n,isOpen(n.dataset.id,+n.dataset.lvl,n.dataset.extra)));
 };
 // Saving the name must not redraw the timeline: leaving the field by tapping a button would lose that tap
-$("title").onchange=()=>{plan.title=$("title").value.trim();commit(true)};
+$("title").onchange=()=>{plan.title=$("title").value.trim();renderTotals();commit(true)};
 
 // --- Emoji picker: tap the title's emoji to choose another; the plate is the default
 function emojiOpen(on){
