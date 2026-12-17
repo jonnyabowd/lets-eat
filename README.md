@@ -11,7 +11,7 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 
 ## Look
 
-The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The title and whichever headings are in focus use Jockey One; everything else is Manrope, with every size on a 4px scale (12, 16, 20, 24, 28, 32, 48).
+The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The title and whichever headings are in focus use Jockey One; everything else is Rubik, with every size on a 4px scale (12, 16, 20, 24, 28, 32, 48).
 
 A new plan starts empty: no trip name and no dates. A short note above the date pickers explains them, the Days / Meals / Dishes toggle is hidden, and a faint preview timeline fades down to the bottom of the screen. Once dates are picked, the note fades out and the toggle fades in. Plans are saved under the browser key `lets-eat-plan-v2`; plans saved under the old key with sample data aren't loaded.
 
