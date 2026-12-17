@@ -15,9 +15,9 @@
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
    TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Jockey One for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--swl:58%;--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 /* light mode: the same hue with the lightness steps flipped */
-:root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%);--swl:42%}
+:root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -48,9 +48,8 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-sp
 .themes{padding:4px 10px 12px;border-top:1px solid var(--line)}
 .themes h4{margin:8px 0 8px}
 .swatches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
-.swatches button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;background:hsl(var(--sh) var(--s) var(--swl));box-shadow:inset 0 0 0 3px var(--bg)}
+.swatches button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;background:linear-gradient(135deg,hsl(var(--sh) var(--s) 58%) 50%,hsl(var(--sh) var(--s) 88%) 50%);box-shadow:inset 0 0 0 3px var(--bg)}
 .swatches button[aria-pressed=true]{border-color:var(--ink)}
-.themes h4 span{font-weight:400;opacity:.8}
 .emojis .grid button[hidden],.emojis .grid[hidden],.emojis h4[hidden]{display:none}
 .emojis .nomatch{padding:12px 4px;font-size:12px;color:var(--mute)}
 .themes .custom{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:500;color:var(--mute)}
@@ -222,7 +221,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2 .add{margin:4px 0 6px -8px}
 .flat .L2 ol.steps,.flat .L2 ul.eq{padding-left:22px}
 .flat .L2 .empty{padding-top:2px}
-.dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:2px 0;border-top:1px solid var(--line)}
+.dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
 .dish::before{content:"";flex:none;width:16px;height:14px;margin:0 0 0 2px;transform:translateY(-4px);background:var(--mute);-webkit-mask:var(--enter) center/contain no-repeat;mask:var(--enter) center/contain no-repeat}
 :root{--enter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M3 1.5v5a2.5 2.5 0 0 0 2.5 2.5H14M10.5 5.5 14 9l-3.5 3.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .tog .ic{width:45%;height:45%;display:block}
@@ -230,7 +229,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L1[data-done].closed>.row .tog,.flat .L1[data-done].closed>.row .tog:hover{color:var(--ink)}
 .flat .L1[data-done].closed>.row .tog .ic{width:67.5%;height:67.5%}
 .sum .done .ic{width:.8em;height:.8em;margin-right:.3em;vertical-align:-.05em}
-.dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:4px 0;color:var(--ink);cursor:text;border-radius:6px}
+.dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:5px 0;color:var(--ink);cursor:text;border-radius:6px}
 .nameedit{flex:1;font-size:16px;font-weight:500;min-height:36px;margin:0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
 .dish .link{flex:none;margin-right:-8px;font-size:12px;min-height:32px}
 .adddish{display:flex;gap:8px;padding:10px 0 4px}
@@ -257,8 +256,8 @@ ol.steps li,ul.eq li{margin:3px 0}
         <h1><button class="plate" id="emojiBtn" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-expanded="false" aria-controls="emojiPop">🍽️</button> Let's Eat</h1>
         <div class="emojis" id="emojiPop" role="dialog" aria-label="Choose an emoji and theme" hidden>
           <div id="emojiGrid"></div>
-          <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji" enterkeyhint="done"><button class="link" id="emojiReset" type="button">Use plate</button></div>
-          <div class="themes"><h4 id="themeLbl">Theme <span id="modeHint"></span></h4><div class="swatches" id="swatches" role="group" aria-labelledby="themeLbl"></div>
+          <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji" enterkeyhint="done"><button class="link" id="emojiReset" type="button">Order</button></div>
+          <div class="themes"><h4 id="themeLbl">Theme</h4><div class="swatches" id="swatches" role="group" aria-labelledby="themeLbl"></div>
             <label class="custom"><span>Custom</span><input type="range" id="hue" min="0" max="359" step="1" aria-label="Custom theme colour"></label></div>
         </div>
       </div>
@@ -576,7 +575,6 @@ const hueNow=()=>Number.isFinite(plan.hue)?plan.hue:GREEN;
 function showTheme(){
   const h=hueNow(),light=plan.mode==="light";document.documentElement.style.setProperty("--h",h);
   document.documentElement.classList.toggle("light",light);
-  $("modeHint").textContent=`· tap again for ${light?"dark":"light"} mode`;
   if(!$("swatches").children.length)$("swatches").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   let preset=false;
   $("swatches").querySelectorAll("button").forEach(b=>{const on=+b.dataset.hue===h;preset||=on;b.setAttribute("aria-pressed",on)});
