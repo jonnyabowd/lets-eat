@@ -36,14 +36,13 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .stat span{font-size:14px;color:var(--mute)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .zoom{display:flex;flex-direction:column;gap:2px}
-.zoom>span{font-size:13px;font-weight:600;color:var(--mute)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
 .seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .sync{font-size:14px;color:var(--mute);padding:10px 0 0}
-.range{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.range label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600;color:var(--mute)}
-.range input{font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.range .to{color:var(--mute);font-size:15px;font-weight:600}
+.range input{width:100%;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .range input::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
 .btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
 .btn:hover{border-color:var(--ink)}
@@ -169,8 +168,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 </header>
 <main class="wrap">
   <div class="bar">
-    <div class="range"><label>Start<input type="date" id="start"></label><label>End<input type="date" id="end"></label></div>
-    <div class="zoom"><span id="showLbl">Show</span><div class="seg" id="zoom" role="group" aria-labelledby="showLbl">
+    <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to">to</span><input type="date" id="end" aria-label="End date"></div>
+    <div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
       <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button>
     </div></div>
   </div>

@@ -5,7 +5,7 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 - **One timeline:** days sit on a single rail with outlined markers. Each day holds its breakfast, lunch and dinner as separate rounded cards stacked underneath. Tap a card to open or close it.
 - **Date range:** pick a start and an end date and the timeline fills in one day for each, with breakfast, lunch and dinner (up to 31 days). Narrowing the range hides days but keeps their dishes, so widening it again brings them back.
 - **Fold any branch:** tap a row or its +/− to open or close it. Folded rows show a one-line summary.
-- **Zoom:** "Show", under the date pickers, opens the whole plan to one level: Days, Meals or Dishes. What's open is remembered per person and isn't shared.
+- **Zoom:** the toggle under the date pickers opens the whole plan to one level: Days, Meals or Dishes. What's open is remembered per person and isn't shared.
 - **Add dishes:** each meal card has a name field. Type a dish and press Add or Enter; the field clears so you can add the next one. Remove takes two taps. Rename the trip (the line under "Let's Eat"). Totals for days, meals, dishes, cooks and ingredients sit at the bottom of the page.
 
 ## Look
