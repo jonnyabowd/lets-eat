@@ -15,7 +15,9 @@
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
    TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Jockey One for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--swl:58%;--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+/* light mode: the same hue with the lightness steps flipped */
+:root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%);--swl:42%}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -28,10 +30,10 @@ header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 cl
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 header h1{font-size:44px;font-family:"Jockey One",Rubik,sans-serif;font-weight:400;letter-spacing:0}
 header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
-@media(hover:hover){header .plate:hover{background:hsl(var(--h) var(--s) 16%)}}
+@media(hover:hover){header .plate:hover{background:var(--hov)}}
 .titlewrap{position:relative}
 /* emoji picker: a small panel under the title */
-.emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(540px,80vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px hsl(var(--h) var(--s) 2% / .6)}
+.emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(540px,80vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
 .emojis[hidden]{display:none}
 #emojiGrid{overflow-y:auto;padding:6px 10px 8px}
 .emojis h4{margin:10px 4px 4px;font-size:12px;font-weight:500;color:var(--mute)}
@@ -46,8 +48,11 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-sp
 .themes{padding:4px 10px 12px;border-top:1px solid var(--line)}
 .themes h4{margin:8px 0 8px}
 .swatches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
-.swatches button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;background:hsl(var(--sh) var(--s) 58%);box-shadow:inset 0 0 0 3px var(--bg)}
+.swatches button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;background:hsl(var(--sh) var(--s) var(--swl));box-shadow:inset 0 0 0 3px var(--bg)}
 .swatches button[aria-pressed=true]{border-color:var(--ink)}
+.themes h4 span{font-weight:400;opacity:.8}
+.emojis .grid button[hidden],.emojis .grid[hidden],.emojis h4[hidden]{display:none}
+.emojis .nomatch{padding:12px 4px;font-size:12px;color:var(--mute)}
 .themes .custom{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:500;color:var(--mute)}
 .themes .custom.on span{color:var(--ink)}
 #hue{flex:1;-webkit-appearance:none;appearance:none;height:16px;border-radius:999px;margin:0;
@@ -56,7 +61,7 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-sp
 #hue::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid var(--ink);cursor:pointer}
 header input.title{font-weight:500;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Rubik,system-ui,sans-serif;font-size:20px;line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
 header input.title::placeholder{color:var(--acc);opacity:.6}
-@media(hover:hover){header input.title:hover{border-bottom-color:hsl(var(--h) var(--s) 93% / .5)}}
+@media(hover:hover){header input.title:hover{border-bottom-color:var(--line)}}
 /* Until the trip has a name, and while it's being edited, it looks like a field; once named it's plain text */
 header input.title:placeholder-shown,header input.title:focus{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:12px;outline:0}
 header input.title:focus{border-color:var(--acc)}
@@ -171,7 +176,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .first{overflow:hidden;padding-top:24px;-webkit-mask-image:linear-gradient(#000 0%,transparent 100%);mask-image:linear-gradient(#000 0%,transparent 100%)}
 .ghost{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:18px 8px;align-items:center;padding:4px 0}
 .ghost::before{content:"";position:absolute;left:13px;top:14px;bottom:8px;width:2px;background:var(--line)}
-.ghost i{position:relative;justify-self:center;border-radius:50%;border:1.5px solid hsl(var(--h) var(--s) 30%);background:var(--bg)}
+.ghost i{position:relative;justify-self:center;border-radius:50%;border:1.5px solid var(--ghost);background:var(--bg)}
 .ghost .gd{width:28px;height:28px}
 .ghost .gm{width:14px;height:14px}
 .ghost b{height:12px;border-radius:6px;background:var(--card)}
@@ -217,7 +222,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2 .add{margin:4px 0 6px -8px}
 .flat .L2 ol.steps,.flat .L2 ul.eq{padding-left:22px}
 .flat .L2 .empty{padding-top:2px}
-.dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:2px 0;border-top:1px solid var(--line)}
 .dish::before{content:"";flex:none;width:16px;height:14px;margin:0 0 0 2px;transform:translateY(-4px);background:var(--mute);-webkit-mask:var(--enter) center/contain no-repeat;mask:var(--enter) center/contain no-repeat}
 :root{--enter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M3 1.5v5a2.5 2.5 0 0 0 2.5 2.5H14M10.5 5.5 14 9l-3.5 3.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .tog .ic{width:45%;height:45%;display:block}
@@ -225,9 +230,9 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L1[data-done].closed>.row .tog,.flat .L1[data-done].closed>.row .tog:hover{color:var(--ink)}
 .flat .L1[data-done].closed>.row .tog .ic{width:67.5%;height:67.5%}
 .sum .done .ic{width:.8em;height:.8em;margin-right:.3em;vertical-align:-.05em}
-.dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:6px 0;color:var(--ink);cursor:text;border-radius:6px}
-.nameedit{flex:1;font-size:16px;font-weight:500;min-height:40px;margin:-2px 0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
-.dish .link{flex:none;margin-right:-8px;font-size:12px}
+.dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:4px 0;color:var(--ink);cursor:text;border-radius:6px}
+.nameedit{flex:1;font-size:16px;font-weight:500;min-height:36px;margin:0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
+.dish .link{flex:none;margin-right:-8px;font-size:12px;min-height:32px}
 .adddish{display:flex;gap:8px;padding:10px 0 4px}
 .addwrap.collapsed .adddish,.addwrap:not(.collapsed) .morefood{display:none}
 .dish+.addwrap.collapsed{border-top:1px solid var(--line);padding-top:8px}
@@ -252,8 +257,8 @@ ol.steps li,ul.eq li{margin:3px 0}
         <h1><button class="plate" id="emojiBtn" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-expanded="false" aria-controls="emojiPop">🍽️</button> Let's Eat</h1>
         <div class="emojis" id="emojiPop" role="dialog" aria-label="Choose an emoji and theme" hidden>
           <div id="emojiGrid"></div>
-          <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Or type any emoji" aria-label="Type any emoji"><button class="link" id="emojiReset" type="button">Use plate</button></div>
-          <div class="themes"><h4 id="themeLbl">Theme</h4><div class="swatches" id="swatches" role="group" aria-labelledby="themeLbl"></div>
+          <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji" enterkeyhint="done"><button class="link" id="emojiReset" type="button">Use plate</button></div>
+          <div class="themes"><h4 id="themeLbl">Theme <span id="modeHint"></span></h4><div class="swatches" id="swatches" role="group" aria-labelledby="themeLbl"></div>
             <label class="custom"><span>Custom</span><input type="range" id="hue" min="0" max="359" step="1" aria-label="Custom theme colour"></label></div>
         </div>
       </div>
@@ -292,6 +297,8 @@ const EMOJIS=[
   ["Trips & places","🏡 🏠 🏕️ ⛺ 🏖️ 🏝️ 🏔️ ⛷️ 🏂 🌲 🌊 🛶 🚤 🚗 🚐 ✈️ 🗺️ 🧳 🔥 🌅 🌄 ☀️ ❄️ 🌙"],
   ["Celebrations","🎉 🎊 🥳 🎈 🎁 💍 💐 🎄 🎃 🦃 🐣 🎆 ❤️ ⭐"]
 ].map(([n,e])=>[n,e.split(" ")]);
+// Search words for the grid, so typing "taco" finds 🌮
+const WORDS=Object.fromEntries(`🍽️ plate dinner meal food fork knife|🍕 pizza|🍔 burger hamburger|🌮 taco mexican|🌯 burrito wrap|🥗 salad|🍝 pasta spaghetti italian|🍜 ramen noodles soup pho|🍣 sushi japanese|🍱 bento|🥘 paella stew|🍲 soup stew pot|🥩 steak meat bbq|🍗 chicken|🍖 meat ribs bbq|🥓 bacon|🍳 egg breakfast|🥞 pancakes breakfast|🧇 waffle breakfast|🥐 croissant pastry|🥯 bagel|🍞 bread toast|🧀 cheese|🥪 sandwich|🌭 hot dog|🍟 fries chips|🥟 dumpling|🍤 shrimp prawn|🦞 lobster|🦀 crab|🐟 fish|🥑 avocado|🌽 corn|🍅 tomato|🥕 carrot|🍓 strawberry fruit|🍑 peach fruit|🍉 watermelon fruit|🍎 apple fruit|🍰 cake dessert|🎂 birthday cake|🧁 cupcake|🍪 cookie|🍩 donut doughnut|🍦 ice cream|🥧 pie|☕ coffee|🍵 tea|🧃 juice|🥤 soda drink|🍺 beer|🍻 beers cheers|🍷 wine|🥂 champagne cheers|🍾 champagne bottle|🍹 cocktail tropical|🍸 cocktail martini|🥃 whiskey|🏡 house home|🏠 house home|🏕️ camping|⛺ tent camping|🏖️ beach|🏝️ island beach|🏔️ mountain|⛷️ ski|🏂 snowboard|🌲 tree forest|🌊 wave ocean sea lake|🛶 canoe|🚤 boat|🚗 car road trip|🚐 van road trip|✈️ plane flight|🗺️ map|🧳 luggage travel|🔥 fire campfire|🌅 sunrise sunset|🌄 sunrise mountain|☀️ sun summer|❄️ snow winter|🌙 moon night|🎉 party|🎊 confetti party|🥳 party celebrate|🎈 balloon|🎁 gift present|💍 ring wedding|💐 flowers bouquet|🎄 christmas tree|🎃 halloween pumpkin|🦃 turkey thanksgiving|🐣 easter chick|🎆 fireworks|❤️ heart love|⭐ star`.split("|").map(x=>{const[e,...w]=x.split(" ");return[e,w.join(" ")]}));
 
 let plan=blank();
 const $=id=>document.getElementById(id);
@@ -546,7 +553,19 @@ function firstEmoji(t){
 }
 $("emojiBtn").onclick=e=>{e.stopPropagation();emojiOpen($("emojiPop").hidden)};
 $("emojiGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setEmoji(b.dataset.emoji)};
-$("emojiAny").oninput=()=>{const e=firstEmoji($("emojiAny").value);if(e)setEmoji(e)};
+// The field takes a real emoji (keyboard, paste, predictive text) or a word that filters the grid
+function emojiTyped(final){
+  const v=$("emojiAny").value,e=firstEmoji(v);if(e){setEmoji(e);return}
+  const q=v.trim().toLowerCase(),g=$("emojiGrid");let first=null;
+  g.querySelectorAll(".grid").forEach(grid=>{let any=false;
+    grid.querySelectorAll("button").forEach(b=>{const ok=!q||(b.dataset.emoji+" "+(WORDS[b.dataset.emoji]||"")).includes(q);b.hidden=!ok;if(ok){any=true;first=first||b}});
+    grid.hidden=grid.previousElementSibling.hidden=!any});
+  let none=g.querySelector(".nomatch");if(!first&&!none){none=document.createElement("p");none.className="nomatch";g.append(none)}
+  if(none){none.hidden=!!first;none.textContent=`No match for "${v.trim()}". Switch to the emoji keyboard to type one.`}
+  if(final&&q&&first)setEmoji(first.dataset.emoji);
+}
+["input","change","compositionend","keyup"].forEach(t=>$("emojiAny").addEventListener(t,()=>emojiTyped(false)));
+$("emojiAny").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();emojiTyped(true)}});
 $("emojiReset").onclick=()=>setEmoji(PLATE);
 
 // --- Theme: the whole palette is one hue at fixed lightness steps, so a theme is just a hue.
@@ -555,7 +574,9 @@ const GREEN=152;
 const THEMES=[["Green",152],["Teal",178],["Blue",210],["Indigo",235],["Purple",268],["Pink",320],["Red",355],["Orange",22],["Gold",44]];
 const hueNow=()=>Number.isFinite(plan.hue)?plan.hue:GREEN;
 function showTheme(){
-  const h=hueNow();document.documentElement.style.setProperty("--h",h);
+  const h=hueNow(),light=plan.mode==="light";document.documentElement.style.setProperty("--h",h);
+  document.documentElement.classList.toggle("light",light);
+  $("modeHint").textContent=`· tap again for ${light?"dark":"light"} mode`;
   if(!$("swatches").children.length)$("swatches").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   let preset=false;
   $("swatches").querySelectorAll("button").forEach(b=>{const on=+b.dataset.hue===h;preset||=on;b.setAttribute("aria-pressed",on)});
@@ -563,7 +584,10 @@ function showTheme(){
   $("hue").closest(".custom").classList.toggle("on",!preset);
 }
 function setHue(h,save){plan.hue=h===GREEN?undefined:h;showTheme();if(save)commit(true)}
-$("swatches").onclick=e=>{const b=e.target.closest("[data-hue]");if(b)setHue(+b.dataset.hue,true)};
+// Tapping the theme that's already chosen flips light and dark, for every theme
+$("swatches").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;
+  if(b.getAttribute("aria-pressed")==="true"){plan.mode=plan.mode==="light"?undefined:"light";showTheme();commit(true)}
+  else setHue(+b.dataset.hue,true)};
 $("hue").oninput=()=>setHue(+$("hue").value,false);
 $("hue").onchange=()=>setHue(+$("hue").value,true);
 document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
