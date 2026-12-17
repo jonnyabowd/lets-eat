@@ -112,7 +112,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat{--ind:0px}
 .flat .thread{display:none}
 .flat #tree{position:relative}
-.flat #tree::before{content:"";position:absolute;left:13px;top:36px;bottom:30px;width:2px;background:var(--line)}
+/* the rail runs from each day's marker to the next one's, so it ends at the last day's marker */
+.flat .L1:not(:last-child)::before{content:"";position:absolute;left:13px;top:38px;bottom:-38px;width:2px;background:var(--line)}
 .flat .tog{margin:2px 0}
 .flat .tog{background:var(--bg)}
 .flat .tog:hover{background:var(--bg);color:var(--lc,var(--ink));border-width:2.5px}
@@ -269,11 +270,9 @@ function render(remote){
   if(document.activeElement!==$("end"))$("end").value=b;
   $("end").min=a||"";
   const all=days.flatMap(d=>d.meals.flatMap(m=>m.dishes));
-  const cooks=new Set(all.map(x=>x.by).filter(Boolean));
   $("sub").textContent=a?fmtDate(a)+(b!==a?" to "+fmtDate(b):""):"";
   $("totals").hidden=!days.length;
-  const ings=new Set(all.flatMap(x=>(x.ingredients||[]).map(i=>i[1].toLowerCase())));
-  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"],[cooks.size,"cook"],[ings.size,"ingredient"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
+  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
   document.querySelectorAll("#zoom button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.z===view.z)));
   const typing=document.activeElement?.closest?.(".adddish");
   const keep=typing&&{m:typing.dataset.m,v:typing.dish.value};
