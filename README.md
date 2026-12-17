@@ -5,13 +5,13 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 - **One timeline:** days sit on a single rail with outlined markers. Each day holds its breakfast, lunch and dinner as separate rounded cards stacked underneath. Tap a card to open or close it.
 - **Date range:** pick a start and an end date and the timeline fills in one day for each, with breakfast, lunch and dinner (up to 31 days). Narrowing the range hides days but keeps their dishes, so widening it again brings them back.
 - **Fold any branch:** tap a row or its +/− to open or close it. Folded rows show a one-line summary.
-- **Focus:** the toggle under the date pickers switches between Day focus (every day folded) and Meal focus (everything open, with meal titles set larger than day titles). What's open is remembered per person and isn't shared.
+- **Focus:** the toggle under the date pickers switches between Day focus (every day folded) and Food focus (everything open, with meal titles set larger than day titles). What's open is remembered per person and isn't shared.
 - **Emoji:** tap the 🍽️ beside the title to pick another from a grid of food, drink, trip and celebration emojis, or type any emoji. It's saved with the trip and also becomes the browser tab icon. "Use plate" restores the default.
 - **Add dishes:** each meal card has a name field. Type a dish and press Add or Enter, or just move on to another field; whatever was typed is added. The field stays open while you keep adding with Enter; once you leave it, it folds into a "+ More food" button that reopens it (Esc folds it too). Tap a dish's name to rename it (Enter or tapping away saves, Esc cancels). Remove takes two taps. Rename the trip (the line under "Let's Eat"). Totals for days, meals and dishes sit at the bottom of the page.
 
 ## Look
 
-The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The type is Manrope throughout.
+The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The type is DM Mono throughout, with every size on a 4px scale (12, 16, 20, 24, 28, 32, 48).
 
 A new plan starts empty: no trip name and no dates. A short note above the date pickers explains them, the Days / Meals / Dishes toggle is hidden, and a faint preview timeline fades down to the bottom of the screen. Once dates are picked, the note fades out and the toggle fades in. Plans are saved under the browser key `lets-eat-plan-v2`; plans saved under the old key with sample data aren't loaded.
 
