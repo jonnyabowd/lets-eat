@@ -44,7 +44,10 @@ header .plate{font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.1
 .emojis .any input:focus{border-color:var(--acc);outline:0}
 header input.title{font-weight:600;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Manrope,system-ui,sans-serif;font-size:20px;line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
 header input.title::placeholder{color:var(--acc);opacity:.6}
-header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--h) var(--s) 93% / .5);outline:0}
+@media(hover:hover){header input.title:hover{border-bottom-color:hsl(var(--h) var(--s) 93% / .5)}}
+/* Until the trip has a name, and while it's being edited, it looks like a field; once named it's plain text */
+header input.title:placeholder-shown,header input.title:focus{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:12px;outline:0}
+header input.title:focus{border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:16px 24px}
 .stat b{display:block;font-family:Manrope,system-ui,sans-serif;font-size:32px;font-weight:800;line-height:1;color:var(--acc)}
@@ -213,7 +216,7 @@ ol.steps li,ul.eq li{margin:3px 0}
           <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Or type any emoji" aria-label="Type any emoji"><button class="link" id="emojiReset" type="button">Use plate</button></div>
         </div>
       </div>
-      <input class="title" id="title" aria-label="Trip name" placeholder="Name your trip">
+      <input class="title" id="title" aria-label="Trip name" placeholder="Enter your trip name">
     </div>
   </div>
 </header>
