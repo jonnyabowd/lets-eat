@@ -79,16 +79,16 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .head .r{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
 .sum{flex-basis:100%;color:var(--mute);font-size:15px;display:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .closed>.row .sum{display:block}
-.kids{position:relative;display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s ease}
+.kids{position:relative;display:grid;grid-template-rows:1fr;transition:grid-template-rows .154s ease}
 .kids>.in{position:relative;overflow:hidden;min-height:0;padding-left:var(--ind)}
-.closed>.kids{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease .12s,visibility 0s .34s}
+.closed>.kids{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .154s ease .084s,visibility 0s .238s}
 .thread{position:absolute;left:0;top:0;bottom:6px;width:var(--ind);border:0;background:none;padding:0;z-index:0}
 .thread::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--lc,var(--line));opacity:.5;transition:opacity .15s}
 .thread:hover::before,.thread:focus-visible::before{opacity:1}
 .kids>.in>:not(.thread){position:relative;z-index:1}
 /* opening: the row grows first, then its contents fade in; closing: contents fade out first, then the row shrinks */
-.kids>.in>:not(.thread){opacity:1;transition:opacity .15s ease .2s}
-.closed>.kids>.in>:not(.thread){opacity:0;transition:opacity .12s ease}
+.kids>.in>:not(.thread){opacity:1;transition:opacity .105s ease .14s}
+.closed>.kids>.in>:not(.thread){opacity:0;transition:opacity .084s ease}
 .acts{display:flex;flex-wrap:wrap;gap:2px;padding:0 0 6px 28px;margin-left:8px}
 /* level looks */
 .L1{--lc:var(--ink)}
@@ -150,7 +150,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2>.row{position:relative;padding:0}
 .flat .L2>.row .tog{display:none}
 .flat .L2>.row .head{padding:14px 46px 14px 16px;border-radius:13px}
-.flat .L2>.row::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;pointer-events:none}
+.flat .L2>.row::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .14s;pointer-events:none}
 .flat .L2:not(.closed)>.row::after{top:26px;transform:rotate(-135deg)}
 .flat .L2>.kids>.in{padding:0 16px}
 .flat .L2>.kids>.in>:last-child{margin-bottom:10px}
