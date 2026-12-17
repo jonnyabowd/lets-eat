@@ -310,7 +310,7 @@ const daySum=day=>esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.len
 function mealNode(day,meal){
   const shop=shopping(meal);
   const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
-    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more"><span class="gl" aria-hidden="true">+</span>More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
+    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more"><span class="gl" aria-hidden="true">+</span>More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Order</button></form></div>
     ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
   return node(meal.id,2,mealHead(meal),kids,{lc:mealColor(meal.type),sum:mealSum(meal)});
 }
