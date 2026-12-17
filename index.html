@@ -26,8 +26,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,14px)}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
-header h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
-header .plate{font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
+header h1{font-size:32px;font-weight:800;letter-spacing:-.02em;-webkit-text-stroke:.025em currentColor}
+header .plate{-webkit-text-stroke:0;font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
 @media(hover:hover){header .plate:hover{background:hsl(var(--h) var(--s) 16%)}}
 .titlewrap{position:relative}
 /* emoji picker: a small panel under the title */
@@ -107,6 +107,8 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .L1>.row h2,.L2>.row h3{transition:font-size .154s}
 .mealfocus .L1>.row h2{font-size:20px}
 .mealfocus .L2>.row h3{font-size:32px}
+/* whichever level is in focus also gets the heaviest weight */
+body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-weight:800}
 .L3>.row .n{font-weight:600;font-size:16px}
 .L3>.row .who{color:var(--mute);font-size:12px;white-space:nowrap}
 .L3 .desc{color:var(--mute);font-size:16px;margin:-4px 0 4px 36px}
