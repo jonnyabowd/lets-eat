@@ -255,7 +255,9 @@ document.body.classList.add("flat");
 document.body.classList.toggle("mealfocus",view.z>1);
 const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_){}};
 // Recipe, equipment and shopping lists start folded at every level; open them by tapping.
-const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&lvl<view.z;
+// A meal with no dishes starts open, so its add field is right there.
+const emptyMeal=id=>plan.days.some(d=>d.meals.some(m=>m.id===id&&!m.dishes.length));
+const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&(lvl<view.z||lvl===2&&emptyMeal(id));
 
 function node(id,lvl,head,kids,o={}){
   const op=isOpen(id,lvl,o.extra);
