@@ -44,6 +44,10 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .range .to{color:var(--mute);font-size:15px;font-weight:600}
 .range input{width:100%;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .range input::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
+/* iOS Safari gives date fields a fixed intrinsic width that ignores the grid; drop native styling so they shrink to fit */
+.range input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+.range input::-webkit-date-and-time-value{text-align:left;margin:0}
+.range input::-webkit-datetime-edit{padding:0}
 .btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
 .btn:hover{border-color:var(--ink)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
