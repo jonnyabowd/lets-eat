@@ -60,7 +60,7 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 #zoomWrap>div{margin:0 -3px}
 #zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
 .seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .sync{font-size:14px;color:var(--mute);padding:10px 0 0}
@@ -104,6 +104,9 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .L1>.row{padding-top:22px}
 .L1>.row h2{font-size:30px}
 .L2>.row h3{font-size:23px}
+.L1>.row h2,.L2>.row h3{transition:font-size .154s}
+.mealfocus .L1>.row h2{font-size:20px}
+.mealfocus .L2>.row h3{font-size:30px}
 .L3>.row .n{font-weight:600;font-size:17px}
 .L3>.row .who{color:var(--mute);font-size:14px;white-space:nowrap}
 .L3 .desc{color:var(--mute);font-size:15px;margin:-4px 0 4px 36px}
@@ -171,21 +174,23 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2 ol.steps,.flat .L2 ul.eq{padding-left:22px}
 .flat .L2 .empty{padding-top:2px}
 .dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
-.dish::before{content:"↳";flex:none;color:var(--mute);font-size:17px;line-height:1;margin:3px -2px 0 2px}
+.dish::before,.morefood .gl{content:"↳";flex:none;width:18px;text-align:center;color:var(--mute);font-size:17px;font-weight:600;line-height:1;margin:3px -2px 0 2px}
+.dish::before{transform:translateY(-50%)}
 .dish .n{flex:1;text-align:left;font-weight:600;font-size:17px;background:none;border:0;padding:6px 0;color:var(--ink);cursor:text;border-radius:6px}
 .nameedit{flex:1;font-size:17px;font-weight:600;min-height:40px;margin:-2px 0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
 .dish .link{flex:none;margin-right:-8px}
 .adddish{display:flex;gap:8px;padding:10px 0 4px}
 .addwrap.collapsed .adddish,.addwrap:not(.collapsed) .morefood{display:none}
-.morefood{display:block;min-height:44px;margin:-4px 0 2px -8px;text-align:left}
+.morefood{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 2px -8px;text-align:left}
+.morefood .gl{margin-top:0}
 .adddish input{flex:1;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .adddish input::placeholder{color:var(--mute);opacity:.8}
 .adddish input:focus{border-color:var(--acc);outline:0}
 .adddish .btn{min-height:44px}
 .ghost .gm{visibility:hidden}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
-@media(prefers-reduced-motion:reduce){.flat .L2>.row::after{transition:none}}
-@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
+@media(prefers-reduced-motion:reduce){.flat .L2>.row::after,.L1>.row h2,.L2>.row h3{transition:none}}
+@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:26px}.L2>.row h3{font-size:21px}.mealfocus .L1>.row h2{font-size:19px}.mealfocus .L2>.row h3{font-size:26px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.kids>.in>:not(.thread),.closed>.kids>.in>:not(.thread){transition:none}}
 </style>
 </head>
@@ -209,7 +214,7 @@ ol.steps li,ul.eq li{margin:3px 0}
     <div class="swap" id="intro"><div><p class="intro">Pick a start and end date for your trip. Each day gets breakfast, lunch and dinner.</p></div></div>
     <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to">to</span><input type="date" id="end" aria-label="End date"></div>
     <div class="swap" id="zoomWrap"><div><div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
-      <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button>
+      <button data-z="1">Day focus</button><button data-z="3">Meal focus</button>
     </div></div></div></div>
   </div>
   <div class="sync" id="sync" hidden></div>
@@ -245,8 +250,9 @@ const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"m
 // --- Fold state: a detail level for the whole tree, plus per-row overrides. Kept per viewer, not shared.
 const VKEY="lets-eat-view:"+planId;
 let view={z:3,o:{}};
-try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view={z:Math.min(v.z,3),o:v.o||{}}}catch(_){}
+try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view={z:v.z>1?3:1,o:v.o||{}}}catch(_){}
 document.body.classList.add("flat");
+document.body.classList.toggle("mealfocus",view.z>1);
 const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_){}};
 // Recipe, equipment and shopping lists start folded at every level; open them by tapping.
 const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&lvl<view.z;
@@ -291,7 +297,7 @@ const daySum=day=>esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.len
 function mealNode(day,meal){
   const shop=shopping(meal);
   const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
-    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more">+ More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
+    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more"><span class="gl" aria-hidden="true">+</span>More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
     ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
   return node(meal.id,2,mealHead(meal),kids,{lc:mealColor(meal.type),sum:mealSum(meal)});
 }
@@ -433,6 +439,7 @@ function editName(btn,value){
 $("zoom").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   view={z:+b.dataset.z,o:{}};keepView();
+  document.body.classList.toggle("mealfocus",view.z>1);
   document.querySelectorAll("#zoom button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   document.querySelectorAll("#tree .node").forEach(n=>setOpen(n,isOpen(n.dataset.id,+n.dataset.lvl,n.dataset.extra)));
 };
