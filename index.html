@@ -60,18 +60,16 @@ header input.title:focus{border-color:var(--acc)}
 .swap.off>div{opacity:0;transition:opacity .084s ease}
 .noanim .swap,.noanim .swap>div{transition:none!important}
 .intro{margin:4px 0 14px;color:var(--mute);font-size:16px;max-width:40em}
-#zoomWrap .zoom{padding:12px 0 0}
+#zoomWrap>div{margin:0 -3px}
+#zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
-/* two pills laid out on the same columns as the date fields above, so their widths line up */
-.seg{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:10px}
-.seg button:last-child{grid-column:3}
-.seg button{border:1px solid var(--line);background:var(--card);min-height:40px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:600;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:600;color:var(--mute)}
 .seg{position:relative}
 /* one green pill sits behind the buttons and slides to whichever is pressed */
-.seg::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:0;width:calc((100% - 40px) / 2);border-radius:999px;background:var(--acc);transition:transform .22s cubic-bezier(.3,.7,.2,1)}
-.seg:has(button[data-z="3"][aria-pressed=true])::before{transform:translateX(calc(100% + 40px))}
-.seg button{transition:color .22s}
-.seg button span{position:relative;z-index:2}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--acc);transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.seg:has(button[data-z="3"][aria-pressed=true])::before{transform:translateX(100%)}
+.seg button{position:relative;transition:color .22s}
 .seg button[aria-pressed=true]{color:var(--bg)}
 .noanim .seg::before,.noanim .seg button{transition:none}
 @media(prefers-reduced-motion:reduce){.seg::before,.seg button{transition:none}}
@@ -245,7 +243,7 @@ ol.steps li,ul.eq li{margin:3px 0}
     <div class="swap" id="intro"><div><p class="intro">Enter the start and end date for your trip. Each day will have space for breakfast, lunch, and dinner.</p></div></div>
     <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to" role="img" aria-label="to"><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M3 8h13M10 3l6 5-6 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><input type="date" id="end" aria-label="End date"></div>
     <div class="swap" id="zoomWrap"><div><div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
-      <button data-z="1"><span>Day focus</span></button><button data-z="3"><span>Food focus</span></button>
+      <button data-z="1">Day focus</button><button data-z="3">Food focus</button>
     </div></div></div></div>
   </div>
   <div class="sync" id="sync" hidden></div>
