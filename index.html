@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Let's Eat</title>
+<link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🍽️%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +27,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 header h1{font-size:clamp(32px,5vw,48px);font-weight:800;letter-spacing:-.02em}
-header .plate{font-size:.85em;letter-spacing:0;margin-right:.1em}
+header .plate{font:inherit;font-size:.85em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
+@media(hover:hover){header .plate:hover{background:hsl(var(--h) var(--s) 16%)}}
+.titlewrap{position:relative}
+/* emoji picker: a small panel under the title */
+.emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(420px,70vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px hsl(var(--h) var(--s) 2% / .6)}
+.emojis[hidden]{display:none}
+#emojiGrid{overflow-y:auto;padding:6px 10px 8px}
+.emojis h4{margin:10px 4px 4px;font-size:13px;font-weight:600;color:var(--mute)}
+.emojis .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.emojis .grid button{height:42px;border:1px solid transparent;border-radius:10px;background:none;font-size:24px;line-height:1;padding:0}
+@media(hover:hover){.emojis .grid button:hover{background:var(--card)}}
+.emojis .grid button[aria-pressed=true]{border-color:var(--acc)}
+.emojis .any{display:flex;gap:6px;align-items:center;padding:10px;border-top:1px solid var(--line)}
+.emojis .any input{flex:1;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+.emojis .any input:focus{border-color:var(--acc);outline:0}
 header input.title{font-weight:600;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Manrope,system-ui,sans-serif;font-size:clamp(18px,2.4vw,22px);line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
 header input.title::placeholder{color:var(--acc);opacity:.6}
 header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--h) var(--s) 93% / .5);outline:0}
@@ -166,7 +181,13 @@ ol.steps li,ul.eq li{margin:3px 0}
 <header>
   <div class="wrap hd">
     <div style="flex:1 1 300px">
-      <h1><span class="plate" aria-hidden="true">🍽️</span> Let's Eat</h1>
+      <div class="titlewrap">
+        <h1><button class="plate" id="emojiBtn" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-expanded="false" aria-controls="emojiPop">🍽️</button> Let's Eat</h1>
+        <div class="emojis" id="emojiPop" role="dialog" aria-label="Choose an emoji" hidden>
+          <div id="emojiGrid"></div>
+          <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Or type any emoji" aria-label="Type any emoji"><button class="link" id="emojiReset" type="button">Use plate</button></div>
+        </div>
+      </div>
       <input class="title" id="title" aria-label="Trip name" placeholder="Name your trip">
     </div>
   </div>
@@ -194,6 +215,13 @@ const fmtDay=s=>parseDay(s).toLocaleDateString(undefined,{weekday:"long"});
 const fmtDate=s=>parseDay(s).toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const fmtTime=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);const d=new Date();d.setHours(h,m);return d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
 const blank=()=>({title:"",start:"",end:"",days:[]});
+const PLATE="🍽️";
+const EMOJIS=[
+  ["Food","🍽️ 🍕 🍔 🌮 🌯 🥗 🍝 🍜 🍣 🍱 🥘 🍲 🥩 🍗 🍖 🥓 🍳 🥞 🧇 🥐 🥯 🍞 🧀 🥪 🌭 🍟 🥟 🍤 🦞 🦀 🐟 🥑 🌽 🍅 🥕 🍓 🍑 🍉 🍎 🍰 🎂 🧁 🍪 🍩 🍦 🥧"],
+  ["Drinks","☕ 🍵 🧃 🥤 🍺 🍻 🍷 🥂 🍾 🍹 🍸 🥃"],
+  ["Trips & places","🏡 🏠 🏕️ ⛺ 🏖️ 🏝️ 🏔️ ⛷️ 🏂 🌲 🌊 🛶 🚤 🚗 🚐 ✈️ 🗺️ 🧳 🔥 🌅 🌄 ☀️ ❄️ 🌙"],
+  ["Celebrations","🎉 🎊 🥳 🎈 🎁 💍 💐 🎄 🎃 🦃 🐣 🎆 ❤️ ⭐"]
+].map(([n,e])=>[n,e.split(" ")]);
 
 let plan=blank();
 const $=id=>document.getElementById(id);
@@ -263,8 +291,14 @@ const EMPTY=`<div class="first">
   <div><h2>When's the trip?</h2><p>Pick a start and end date above. Each day gets breakfast, lunch and dinner, ready for everyone to add dishes.</p>
   <button class="btn pri" data-act="pick">Choose dates</button></div></div>`;
 
+function showEmoji(){
+  const e=plan.emoji||PLATE;$("emojiBtn").textContent=e;
+  $("fav").href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${esc(e)}</text></svg>`);
+}
+
 function render(remote){
   if(document.activeElement!==$("title"))$("title").value=plan.title||"";
+  showEmoji();
   const days=shown(),[a,b]=range();
   if(document.activeElement!==$("start"))$("start").value=a;
   if(document.activeElement!==$("end"))$("end").value=b;
@@ -315,6 +349,30 @@ document.addEventListener("submit",e=>{
 $("zoom").onclick=e=>{const b=e.target.closest("button");if(!b)return;view={z:+b.dataset.z,o:{}};keepView();render()};
 // Saving the name must not redraw the timeline: leaving the field by tapping a button would lose that tap
 $("title").onchange=()=>{plan.title=$("title").value.trim();commit(true)};
+
+// --- Emoji picker: tap the title's emoji to choose another; the plate is the default
+function emojiOpen(on){
+  $("emojiPop").hidden=!on;$("emojiBtn").setAttribute("aria-expanded",on);
+  if(!on)return;
+  const cur=plan.emoji||PLATE;
+  $("emojiGrid").innerHTML=EMOJIS.map(([n,list])=>`<h4>${n}</h4><div class="grid">${list.map(e=>`<button type="button" data-emoji="${e}" aria-label="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`).join("");
+  $("emojiAny").value="";
+  $("emojiGrid").querySelector('[aria-pressed="true"]')?.focus()||$("emojiGrid").querySelector("button")?.focus();
+}
+function setEmoji(e){
+  plan.emoji=e===PLATE?"":e;showEmoji();emojiOpen(false);$("emojiBtn").focus();commit(true);
+}
+// First emoji in whatever was typed (an emoji can be several characters long)
+function firstEmoji(t){
+  const parts=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter().segment(t)].map(x=>x.segment):Array.from(t);
+  return parts.find(g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g));
+}
+$("emojiBtn").onclick=e=>{e.stopPropagation();emojiOpen($("emojiPop").hidden)};
+$("emojiGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setEmoji(b.dataset.emoji)};
+$("emojiAny").oninput=()=>{const e=firstEmoji($("emojiAny").value);if(e)setEmoji(e)};
+$("emojiReset").onclick=()=>setEmoji(PLATE);
+document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
 // Days outside the range are kept, not deleted, so widening the range again brings back their dishes.
 const MAXDAYS=31;
