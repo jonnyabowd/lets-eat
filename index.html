@@ -108,7 +108,7 @@ header input.title:focus{border-color:var(--acc)}
 .L1{--lc:var(--ink)}
 .L1>.row{padding-top:22px}
 .L1>.row h2{font-size:36px}
-.L2>.row h3{font-size:24px}
+.L2>.row h3{font-size:16px}
 .L1>.row h2,.L2>.row h3{transition:font-size .154s}
 .mealfocus .L1>.row h2{font-size:20px}
 .mealfocus .L2>.row h3{font-size:36px}
@@ -166,8 +166,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2>.row{position:relative;padding:0}
 .flat .L2>.row .tog{display:none}
 .flat .L2>.row .head{padding:14px 46px 14px 16px;border-radius:13px}
-.flat .L2>.row::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .14s;pointer-events:none}
-.flat .L2:not(.closed)>.row::after{top:26px;transform:rotate(-135deg)}
+.flat .L2>.row::after{content:"";position:absolute;right:20px;top:18px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .14s;pointer-events:none}
+.flat .L2:not(.closed)>.row::after{top:22px;transform:rotate(-135deg)}
 /* keep the chevron centred on the bigger meal titles in Food focus */
 .mealfocus.flat .L2>.row::after{top:29px}.mealfocus.flat .L2:not(.closed)>.row::after{top:33px}
 @media(max-width:600px){.mealfocus.flat .L2>.row::after{top:27px}.mealfocus.flat .L2:not(.closed)>.row::after{top:31px}}
@@ -201,7 +201,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
 @media(prefers-reduced-motion:reduce){.flat .L2>.row::after,.L1>.row h2,.L2>.row h3{transition:none}}
 @media(min-width:601px){header h1{font-size:64px}header input.title{font-size:24px}}
-@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:32px}.L2>.row h3{font-size:20px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:32px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
+@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:32px}.L2>.row h3{font-size:16px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:32px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.kids>.in>:not(.thread),.closed>.kids>.in>:not(.thread){transition:none}}
 </style>
 </head>
