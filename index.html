@@ -75,7 +75,7 @@ header input.title:focus{border-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){.seg::before,.seg button{transition:none}}
 .sync{font-size:12px;color:var(--mute);padding:10px 0 0}
 .range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
-.range .to{color:var(--mute);font-size:16px;font-weight:600}
+.range .to{color:var(--mute);font-size:16px;font-weight:600;display:flex;align-items:center}
 .range input{width:100%;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .range input::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
 /* iOS Safari gives date fields a fixed intrinsic width that ignores the grid; drop native styling so they shrink to fit */
@@ -237,7 +237,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 <main class="wrap">
   <div class="bar">
     <div class="swap" id="intro"><div><p class="intro">Enter the start and end date for your trip. Each day will have space for breakfast, lunch, and dinner.</p></div></div>
-    <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to" aria-label="to">➜</span><input type="date" id="end" aria-label="End date"></div>
+    <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to" role="img" aria-label="to"><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M3 8h13M10 3l6 5-6 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><input type="date" id="end" aria-label="End date"></div>
     <div class="swap" id="zoomWrap"><div><div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
       <button data-z="1">Day focus</button><button data-z="3">Food focus</button>
     </div></div></div></div>
