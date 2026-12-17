@@ -31,7 +31,7 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-sp
 @media(hover:hover){header .plate:hover{background:hsl(var(--h) var(--s) 16%)}}
 .titlewrap{position:relative}
 /* emoji picker: a small panel under the title */
-.emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(420px,70vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px hsl(var(--h) var(--s) 2% / .6)}
+.emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(540px,80vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px hsl(var(--h) var(--s) 2% / .6)}
 .emojis[hidden]{display:none}
 #emojiGrid{overflow-y:auto;padding:6px 10px 8px}
 .emojis h4{margin:10px 4px 4px;font-size:12px;font-weight:500;color:var(--mute)}
@@ -42,6 +42,18 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-sp
 .emojis .any{display:flex;gap:6px;align-items:center;padding:10px;border-top:1px solid var(--line)}
 .emojis .any input{flex:1;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .emojis .any input:focus{border-color:var(--acc);outline:0}
+/* theme picker: each swatch is a whole theme, since the palette is one hue with fixed lightness steps */
+.themes{padding:4px 10px 12px;border-top:1px solid var(--line)}
+.themes h4{margin:8px 0 8px}
+.swatches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.swatches button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;background:hsl(var(--sh) var(--s) 58%);box-shadow:inset 0 0 0 3px var(--bg)}
+.swatches button[aria-pressed=true]{border-color:var(--ink)}
+.themes .custom{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:500;color:var(--mute)}
+.themes .custom.on span{color:var(--ink)}
+#hue{flex:1;-webkit-appearance:none;appearance:none;height:16px;border-radius:999px;margin:0;
+  background:linear-gradient(90deg,hsl(0 38% 58%),hsl(60 38% 58%),hsl(120 38% 58%),hsl(180 38% 58%),hsl(240 38% 58%),hsl(300 38% 58%),hsl(360 38% 58%))}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--acc);border:3px solid var(--ink);cursor:pointer}
+#hue::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid var(--ink);cursor:pointer}
 header input.title{font-weight:500;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Rubik,system-ui,sans-serif;font-size:20px;line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
 header input.title::placeholder{color:var(--acc);opacity:.6}
 @media(hover:hover){header input.title:hover{border-bottom-color:hsl(var(--h) var(--s) 93% / .5)}}
@@ -238,9 +250,11 @@ ol.steps li,ul.eq li{margin:3px 0}
     <div style="flex:1 1 300px">
       <div class="titlewrap">
         <h1><button class="plate" id="emojiBtn" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-expanded="false" aria-controls="emojiPop">🍽️</button> Let's Eat</h1>
-        <div class="emojis" id="emojiPop" role="dialog" aria-label="Choose an emoji" hidden>
+        <div class="emojis" id="emojiPop" role="dialog" aria-label="Choose an emoji and theme" hidden>
           <div id="emojiGrid"></div>
           <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Or type any emoji" aria-label="Type any emoji"><button class="link" id="emojiReset" type="button">Use plate</button></div>
+          <div class="themes"><h4 id="themeLbl">Theme</h4><div class="swatches" id="swatches" role="group" aria-labelledby="themeLbl"></div>
+            <label class="custom"><span>Custom</span><input type="range" id="hue" min="0" max="359" step="1" aria-label="Custom theme colour"></label></div>
         </div>
       </div>
       <input class="title" id="title" aria-label="Trip name" placeholder="Enter trip name">
@@ -368,7 +382,7 @@ function showEmoji(){
 
 function render(remote){
   if(document.activeElement!==$("title"))$("title").value=plan.title||"";
-  showEmoji();
+  showEmoji();showTheme();
   const days=shown(),[a,b]=range();
   if(document.activeElement!==$("start"))$("start").value=a;
   if(document.activeElement!==$("end"))$("end").value=b;
@@ -534,6 +548,24 @@ $("emojiBtn").onclick=e=>{e.stopPropagation();emojiOpen($("emojiPop").hidden)};
 $("emojiGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setEmoji(b.dataset.emoji)};
 $("emojiAny").oninput=()=>{const e=firstEmoji($("emojiAny").value);if(e)setEmoji(e)};
 $("emojiReset").onclick=()=>setEmoji(PLATE);
+
+// --- Theme: the whole palette is one hue at fixed lightness steps, so a theme is just a hue.
+// It's saved with the plan, like the emoji, so everyone sharing the trip sees the same colours.
+const GREEN=152;
+const THEMES=[["Green",152],["Teal",178],["Blue",210],["Indigo",235],["Purple",268],["Pink",320],["Red",355],["Orange",22],["Gold",44]];
+const hueNow=()=>Number.isFinite(plan.hue)?plan.hue:GREEN;
+function showTheme(){
+  const h=hueNow();document.documentElement.style.setProperty("--h",h);
+  if(!$("swatches").children.length)$("swatches").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
+  let preset=false;
+  $("swatches").querySelectorAll("button").forEach(b=>{const on=+b.dataset.hue===h;preset||=on;b.setAttribute("aria-pressed",on)});
+  if(document.activeElement!==$("hue"))$("hue").value=h;
+  $("hue").closest(".custom").classList.toggle("on",!preset);
+}
+function setHue(h,save){plan.hue=h===GREEN?undefined:h;showTheme();if(save)commit(true)}
+$("swatches").onclick=e=>{const b=e.target.closest("[data-hue]");if(b)setHue(+b.dataset.hue,true)};
+$("hue").oninput=()=>setHue(+$("hue").value,false);
+$("hue").onchange=()=>setHue(+$("hue").value,true);
 document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
