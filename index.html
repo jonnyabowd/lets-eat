@@ -26,7 +26,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,14px)}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
-header h1{font-size:32px;font-family:"Jockey One",Manrope,sans-serif;font-weight:400;letter-spacing:0}
+header h1{font-size:56px;font-family:"Jockey One",Manrope,sans-serif;font-weight:400;letter-spacing:0}
 header .plate{font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
 @media(hover:hover){header .plate:hover{background:hsl(var(--h) var(--s) 16%)}}
 .titlewrap{position:relative}
@@ -104,11 +104,11 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 /* level looks */
 .L1{--lc:var(--ink)}
 .L1>.row{padding-top:22px}
-.L1>.row h2{font-size:32px}
+.L1>.row h2{font-size:48px}
 .L2>.row h3{font-size:24px}
 .L1>.row h2,.L2>.row h3{transition:font-size .154s}
 .mealfocus .L1>.row h2{font-size:20px}
-.mealfocus .L2>.row h3{font-size:32px}
+.mealfocus .L2>.row h3{font-size:48px}
 /* whichever level is in focus also gets the heaviest weight */
 body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:"Jockey One",Manrope,sans-serif;font-weight:400;letter-spacing:0}
 .L3>.row .n{font-weight:600;font-size:16px}
@@ -165,6 +165,9 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2>.row .head{padding:14px 46px 14px 16px;border-radius:13px}
 .flat .L2>.row::after{content:"";position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .14s;pointer-events:none}
 .flat .L2:not(.closed)>.row::after{top:26px;transform:rotate(-135deg)}
+/* keep the chevron centred on the bigger meal titles in Food focus */
+.mealfocus.flat .L2>.row::after{top:35px}.mealfocus.flat .L2:not(.closed)>.row::after{top:39px}
+@media(max-width:600px){.mealfocus.flat .L2>.row::after{top:33px}.mealfocus.flat .L2:not(.closed)>.row::after{top:37px}}
 .flat .L2>.kids>.in{padding:0 16px}
 .flat .L2>.kids>.in>:last-child{margin-bottom:10px}
 .flat .L2>.kids>.in>.node{border-top:1px solid var(--line)}
@@ -194,8 +197,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost .gm{visibility:hidden}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
 @media(prefers-reduced-motion:reduce){.flat .L2>.row::after,.L1>.row h2,.L2>.row h3{transition:none}}
-@media(min-width:601px){header h1{font-size:48px}header input.title{font-size:24px}}
-@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:28px}.L2>.row h3{font-size:20px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:28px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
+@media(min-width:601px){header h1{font-size:84px}header input.title{font-size:24px}}
+@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:44px}.L2>.row h3{font-size:20px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:44px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.kids>.in>:not(.thread),.closed>.kids>.in>:not(.thread){transition:none}}
 </style>
 </head>
