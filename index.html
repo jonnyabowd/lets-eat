@@ -175,6 +175,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 .nameedit{flex:1;font-size:17px;font-weight:600;min-height:40px;margin:-2px 0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
 .dish .link{flex:none;margin-right:-8px}
 .adddish{display:flex;gap:8px;padding:10px 0 4px}
+.addwrap.collapsed .adddish,.addwrap:not(.collapsed) .morefood{display:none}
+.morefood{display:block;min-height:44px;margin:-4px 0 2px -8px;text-align:left}
 .adddish input{flex:1;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .adddish input::placeholder{color:var(--mute);opacity:.8}
 .adddish input:focus{border-color:var(--acc);outline:0}
@@ -288,7 +290,7 @@ const daySum=day=>esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.len
 function mealNode(day,meal){
   const shop=shopping(meal);
   const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
-    <form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form>
+    <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more">+ More food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
     ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
   return node(meal.id,2,mealHead(meal),kids,{lc:mealColor(meal.type),sum:mealSum(meal)});
 }
@@ -325,7 +327,7 @@ function render(remote){
   const typing=act?.closest?.(".adddish"),keep=typing&&{m:typing.dataset.m,v:typing.dish.value};
   const naming=act?.matches?.(".nameedit")&&{x:act.closest(".dish").dataset.x,v:act.value};
   $("tree").innerHTML=days.length?days.map(dayNode).join(""):EMPTY;
-  if(keep){const i=document.querySelector(`.adddish[data-m="${CSS.escape(keep.m)}"] input`);if(i){i.value=keep.v;i.focus()}}
+  if(keep){const i=document.querySelector(`.adddish[data-m="${CSS.escape(keep.m)}"] input`);if(i){i.closest(".addwrap").classList.remove("collapsed");i.value=keep.v;i.focus()}}
   if(naming){const n=document.querySelector(`.dish[data-x="${CSS.escape(naming.x)}"] .n`);if(n)editName(n,naming.v)}
   $("tree").classList.toggle("is-empty",!days.length);
   if(!days.length)fitEmpty();
@@ -368,6 +370,7 @@ function toggle(el,force){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,ds=b.dataset;
   if(a==="tog")toggle(b);
+  else if(a==="more"){const w=b.closest(".addwrap");w.classList.remove("collapsed");w.querySelector("input").focus()}
   else if(a==="editname")editName(b);
   else if(a==="fold"){const n=toggle(b,false);if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:"start"})}
   else if(a==="deldish"){
@@ -382,18 +385,28 @@ function addDish(f){
   const name=f.dish.value.trim();if(!name)return;
   const{day,meal}=find(f.dataset.d,f.dataset.m);if(!meal)return;
   const x={id:uid(),name};meal.dishes.push(x);f.dish.value="";
-  f.insertAdjacentHTML("beforebegin",dishNode(day,meal,x));
+  f.closest(".addwrap").insertAdjacentHTML("beforebegin",dishNode(day,meal,x));
   refreshCounts(day.id,meal.id);commit(true);
 }
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||!e.target.matches(".adddish input"))return;
+  e.target.value="";e.target.blur();
+});
 document.addEventListener("submit",e=>{const f=e.target.closest(".adddish");if(!f)return;e.preventDefault();addDish(f)});
 // Leaving the field with text in it adds the dish too. If focus went to another text field the tap has
 // already landed, so add now; otherwise wait for the tap to finish, since the new row would push
 // whatever was tapped out from under the finger. Without a tap (e.g. Tab), add shortly after.
+// Once a meal has dishes, its field folds back behind "+ More food" when you leave it.
 document.addEventListener("focusout",e=>{
-  if(!e.target.matches(".adddish input")||!e.target.value.trim())return;
+  if(!e.target.matches(".adddish input"))return;
   const f=e.target.form;
-  if(e.relatedTarget?.matches?.("input,textarea,select")){addDish(f);return}
-  let done=false;const run=()=>{if(done)return;done=true;removeEventListener("click",run);addDish(f)};
+  const settle=()=>{
+    addDish(f);
+    const{meal}=find(f.dataset.d,f.dataset.m);
+    if(meal&&meal.dishes.length&&document.activeElement!==f.dish)f.closest(".addwrap").classList.add("collapsed");
+  };
+  if(e.relatedTarget?.matches?.("input,textarea,select")){settle();return}
+  let done=false;const run=()=>{if(done)return;done=true;removeEventListener("click",run);settle()};
   addEventListener("click",run,{once:true});setTimeout(run,400);
 });
 
