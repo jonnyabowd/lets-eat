@@ -309,7 +309,7 @@ function shopping(meal){
 
 const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
 const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet");
-const daySum=day=>day.meals.map(m=>esc(m.type+(m.dishes.length?" ("+m.dishes.length+")":"?"))).join("&ensp;");
+const daySum=day=>day.meals.map(m=>esc(m.type+(m.dishes.length?" ✓":"?"))).join("&ensp;");
 
 function mealNode(day,meal){
   const shop=shopping(meal);
