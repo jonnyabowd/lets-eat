@@ -284,11 +284,14 @@ const keepView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(view))}catch(_)
 const emptyMeal=id=>plan.days.some(d=>d.meals.some(m=>m.id===id&&!m.dishes.length));
 const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&(lvl<view.z||lvl===2&&emptyMeal(id));
 
+// A folded day whose meals all have dishes shows a check instead of a plus.
+const dayDone=day=>day.meals.every(m=>m.dishes.length);
+const glyph=(op,done)=>op?"−":done?"✓":"+";
 function node(id,lvl,head,kids,o={}){
   const op=isOpen(id,lvl,o.extra);
   const lc=o.lc?` style="--lc:${o.lc}"`:"";
-  return`<div class="node L${lvl}${op?"":" closed"}" data-id="${esc(id)}" data-lvl="${lvl}"${o.extra?' data-extra="1"':""}${lc}>
-    <div class="row"><button class="tog" data-act="tog" aria-label="${op?"Collapse":"Expand"}" aria-expanded="${op}">${op?"−":"+"}</button>
+  return`<div class="node L${lvl}${op?"":" closed"}" data-id="${esc(id)}" data-lvl="${lvl}"${o.extra?' data-extra="1"':""}${o.done?' data-done="1"':""}${lc}>
+    <div class="row"><button class="tog" data-act="tog" aria-label="${op?"Collapse":"Expand"}" aria-expanded="${op}">${glyph(op,o.done)}</button>
     <button class="head" data-act="tog" aria-expanded="${op}">${head}${o.sum?`<span class="sum">${o.sum}</span>`:""}</button>${o.rowEnd||""}</div>
     ${o.after||""}
     <div class="kids"><div class="in"><button class="thread" data-act="fold" tabindex="-1" aria-hidden="true"></button>${kids}</div></div>
@@ -332,7 +335,7 @@ function mealNode(day,meal){
 function dayNode(day){
   const kids=day.meals.map(m=>mealNode(day,m)).join("");
   return node(day.id,1,`<h2>${esc(fmtDay(day.date))}</h2><span class="r">${esc(fmtDate(day.date))}</span>`,kids,
-    {sum:daySum(day)});
+    {sum:daySum(day),done:dayDone(day)});
 }
 
 const GHOSTDAY=`<i class="gd"></i><b style="width:38%"></b><i class="gm"></i><b></b><i class="gm"></i><b></b><i class="gm"></i><b></b>`;
@@ -382,6 +385,8 @@ function refreshCounts(d,m){
   const set=(id,html)=>{const h=document.querySelector(`.node[data-id="${CSS.escape(id)}"]>.row .head`);if(h)h.innerHTML=html};
   set(m,mealHead(meal)+`<span class="sum">${mealSum(meal)}</span>`);
   set(d,`<h2>${esc(fmtDay(day.date))}</h2><span class="r">${esc(fmtDate(day.date))}</span><span class="sum">${daySum(day)}</span>`);
+  const dn=document.querySelector(`.node[data-id="${CSS.escape(d)}"]`);
+  if(dn){dn.toggleAttribute("data-done",dayDone(day));setOpen(dn,!dn.classList.contains("closed"))}
   renderTotals();
 }
 
@@ -390,7 +395,7 @@ const find=(d,m)=>{const day=plan.days.find(x=>x.id===d);return{day,meal:day&&da
 function setOpen(n,op){
   n.classList.toggle("closed",!op);
   n.querySelectorAll(":scope>.row [aria-expanded]").forEach(b=>b.setAttribute("aria-expanded",op));
-  const t=n.querySelector(":scope>.row .tog");t.textContent=op?"−":"+";t.setAttribute("aria-label",op?"Collapse":"Expand");
+  const t=n.querySelector(":scope>.row .tog");t.textContent=glyph(op,n.hasAttribute("data-done"));t.setAttribute("aria-label",op?"Collapse":"Expand");
 }
 function toggle(el,force){
   const n=el.closest(".node");if(!n)return;
