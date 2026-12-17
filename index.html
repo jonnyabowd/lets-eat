@@ -49,7 +49,16 @@ header input.title:hover,header input.title:focus{border-bottom-color:hsl(var(--
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:16px 24px}
 .stat b{display:block;font-family:Manrope,system-ui,sans-serif;font-size:30px;font-weight:800;line-height:1;color:var(--acc)}
 .stat span{font-size:14px;color:var(--mute)}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--line)}
+/* show/hide in the bar with the same timing as rows: grow then fade in, fade out then shrink */
+.swap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .154s ease}
+.swap>div{overflow:hidden;min-height:0;opacity:1;transition:opacity .105s ease .14s}
+.swap.off{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .154s ease .084s,visibility 0s .238s}
+.swap.off>div{opacity:0;transition:opacity .084s ease}
+.noanim .swap,.noanim .swap>div{transition:none!important}
+.intro{margin:4px 0 14px;color:var(--mute);font-size:16px;max-width:40em}
+#zoomWrap>div{margin:0 -3px}
+#zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
 .seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
@@ -115,16 +124,13 @@ ol.steps li,ul.eq li{margin:3px 0}
 .totals[hidden]{display:none}
 .flat #tree.is-empty::before{display:none}
 /* first-time empty state: a faint outline of the timeline to come */
-.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 40px;align-items:center;padding:40px 0 56px}
-.first h2{font-size:28px;margin-bottom:8px}
-.first p{color:var(--mute);margin:0 0 18px;max-width:34em}
+.first{overflow:hidden;padding-top:24px;-webkit-mask-image:linear-gradient(#000 0%,transparent 100%);mask-image:linear-gradient(#000 0%,transparent 100%)}
 .ghost{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:18px 8px;align-items:center;padding:4px 0}
 .ghost::before{content:"";position:absolute;left:13px;top:14px;bottom:8px;width:2px;background:var(--line)}
 .ghost i{position:relative;justify-self:center;border-radius:50%;border:1.5px solid hsl(var(--h) var(--s) 30%);background:var(--bg)}
 .ghost .gd{width:28px;height:28px}
 .ghost .gm{width:14px;height:14px}
 .ghost b{height:12px;border-radius:6px;background:var(--card)}
-@media(max-width:600px){.first{grid-template-columns:minmax(0,1fr);padding-top:28px}}
 .totals .sub{margin:14px 0 0;color:var(--mute);font-size:14px}
 /* single-line layout: every level sits on one rail, sized by depth instead of indented */
 .flat{--ind:0px}
@@ -179,7 +185,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.kids>.in>:not(.thread),.closed>.kids>.in>:not(.thread){transition:none}}
 </style>
 </head>
-<body>
+<body class="noanim">
 <header>
   <div class="wrap hd">
     <div style="flex:1 1 300px">
@@ -196,10 +202,11 @@ ol.steps li,ul.eq li{margin:3px 0}
 </header>
 <main class="wrap">
   <div class="bar">
+    <div class="swap" id="intro"><div><p class="intro">Pick a start and end date for your trip. Each day gets breakfast, lunch and dinner, ready for everyone to add dishes.</p></div></div>
     <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to">to</span><input type="date" id="end" aria-label="End date"></div>
-    <div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
+    <div class="swap" id="zoomWrap"><div><div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
       <button data-z="1">Days</button><button data-z="2">Meals</button><button data-z="3">Dishes</button>
-    </div></div>
+    </div></div></div></div>
   </div>
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
@@ -288,10 +295,12 @@ function dayNode(day){
     {sum:esc(day.meals.map(m=>m.type+(m.dishes.length?" ("+m.dishes.length+")":"")).join(" · "))});
 }
 
-const EMPTY=`<div class="first">
-  <div class="ghost" aria-hidden="true"><i class="gd"></i><b style="width:38%"></b><i class="gm"></i><b style="width:24%"></b><i class="gm"></i><b style="width:20%"></b><i class="gm"></i><b style="width:22%"></b></div>
-  <div><h2>When's the trip?</h2><p>Pick a start and end date above. Each day gets breakfast, lunch and dinner, ready for everyone to add dishes.</p>
-  <button class="btn pri" data-act="pick">Choose dates</button></div></div>`;
+const GHOSTDAY=`<i class="gd"></i><b style="width:38%"></b><i class="gm"></i><b></b><i class="gm"></i><b></b><i class="gm"></i><b></b>`;
+const EMPTY=`<div class="first" aria-hidden="true"><div class="ghost">${GHOSTDAY.repeat(6)}</div></div>`;
+// The preview timeline runs to the bottom of the screen
+function fitEmpty(){const f=document.querySelector(".first");if(!f)return;const top=f.getBoundingClientRect().top+scrollY;f.style.height=Math.max(240,innerHeight-top)+"px"}
+addEventListener("resize",fitEmpty);
+document.fonts?.ready.then(fitEmpty);
 
 function showEmoji(){
   const e=plan.emoji||PLATE;$("emojiBtn").textContent=e;
@@ -315,6 +324,8 @@ function render(remote){
   $("tree").innerHTML=days.length?days.map(dayNode).join(""):EMPTY;
   if(keep){const i=document.querySelector(`.adddish[data-m="${CSS.escape(keep.m)}"] input`);if(i){i.value=keep.v;i.focus()}}
   $("tree").classList.toggle("is-empty",!days.length);
+  if(!days.length)fitEmpty();
+  $("intro").classList.toggle("off",!!days.length);$("zoomWrap").classList.toggle("off",!days.length);
 }
 
 const find=(d,m)=>{const day=plan.days.find(x=>x.id===d);return{day,meal:day&&day.meals.find(x=>x.id===m)}};
@@ -337,7 +348,6 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,ds=b.dataset;
   if(a==="tog")toggle(b);
   else if(a==="fold"){const n=toggle(b,false);if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:"start"})}
-  else if(a==="pick"){const i=$("start");i.focus();try{i.showPicker()}catch(_){}}
   else if(a==="deldish"){
     if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove"}},3000);return}
     const{meal}=find(ds.d,ds.m);if(meal){meal.dishes=meal.dishes.filter(x=>x.id!==ds.x);commit()}
@@ -443,6 +453,7 @@ const saved=load();
 if(saved)plan=saved;
 fillDays();
 render();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove("noanim");fitEmpty()}));
 }
 </script>
 <script type="module">

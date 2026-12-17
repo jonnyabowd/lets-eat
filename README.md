@@ -13,7 +13,7 @@ A food planner for group trips and get-togethers, laid out as a threaded tree. D
 
 The theme is dark and monochrome: one green, `hsl(152 38% L)`, where only the lightness `L` changes from shade to shade. To try a different green, change `--h` (hue) or `--s` (saturation) at the top of the `<style>` block. Breakfast, lunch and dinner use progressively darker shades for their thread lines. The type is Manrope throughout.
 
-A new plan starts empty: no trip name and no dates, with a prompt to choose dates. Plans are saved under the browser key `lets-eat-plan-v2`; plans saved under the old key with sample data aren't loaded.
+A new plan starts empty: no trip name and no dates. A short note above the date pickers explains them, the Days / Meals / Dishes toggle is hidden, and a faint preview timeline fades down to the bottom of the screen. Once dates are picked, the note fades out and the toggle fades in. Plans are saved under the browser key `lets-eat-plan-v2`; plans saved under the old key with sample data aren't loaded.
 
 It's one static file (`index.html`) with no build step. Open it in a browser to run it locally.
 
