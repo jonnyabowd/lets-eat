@@ -49,7 +49,8 @@ header input.title::placeholder{color:var(--acc);opacity:.6}
 header input.title:placeholder-shown,header input.title:focus{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:12px;outline:0}
 header input.title:focus{border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:16px 24px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
 .stat b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:32px;font-weight:700;line-height:1;color:var(--acc)}
 .stat span{font-size:12px;color:var(--mute)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0}
@@ -147,11 +148,12 @@ ol.steps,ul.eq{margin:0;padding:2px 0 8px 52px;font-size:16px}
 ol.steps li,ul.eq li{margin:3px 0}
 .empty{color:var(--mute);font-style:italic;font-size:16px;padding:4px 0 4px 36px}
 .add{margin:2px 0 6px 28px}
-.totals{border-top:1px solid var(--line);padding:22px 0 56px}
+.totals{position:relative;padding:22px 0 56px}
+.totals::before{content:"";position:absolute;left:50%;top:0;width:100vw;height:1px;transform:translateX(-50%);background:var(--line)}
 .totals[hidden]{display:none}
-.totals .trip{margin:0 0 16px;font-size:16px;font-weight:500}
-.totals .trip span{color:var(--mute)}
-.totals .trip b{font-weight:500;color:var(--ink)}
+.totals .trip{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
+.totals .trip b{font-weight:500;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.totals .trip .sub{margin-left:auto;white-space:nowrap}
 .flat #tree.is-empty::before{display:none}
 /* first-time empty state: a faint outline of the timeline to come */
 .first{overflow:hidden;padding-top:24px;-webkit-mask-image:linear-gradient(#000 0%,transparent 100%);mask-image:linear-gradient(#000 0%,transparent 100%)}
@@ -161,7 +163,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost .gd{width:28px;height:28px}
 .ghost .gm{width:14px;height:14px}
 .ghost b{height:12px;border-radius:6px;background:var(--card)}
-.totals .sub{margin:14px 0 0;color:var(--mute);font-size:12px}
+.totals .sub{color:var(--mute);font-size:12px}
 /* single-line layout: every level sits on one rail, sized by depth instead of indented */
 .flat{--ind:0px}
 .flat .thread{display:none}
@@ -255,7 +257,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   </div>
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
-  <footer class="totals" id="totals" hidden><p class="trip"><span>Trip stats:</span> <b id="tripName"></b></p><div class="stats" id="stats"></div><p class="sub" id="sub"></p></footer>
+  <footer class="totals" id="totals" hidden><div class="trip"><b id="tripName"></b><span class="sub" id="sub"></span></div><div class="stats" id="stats"></div></footer>
 </main>
 <script>
 {
