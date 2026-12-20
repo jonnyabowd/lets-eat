@@ -29,7 +29,7 @@ When `config.js` holds a Supabase project, each trip gets its own link, and ever
 - **Locked down:** browsers can't read the table or list trips. They can only open a trip by exact name, claim a new name and save an existing trip, through three database functions (`get_plan`, `create_plan`, `save_plan`). Nobody can delete a trip.
 - Live updates go over a broadcast channel per trip: each save pings everyone else on that trip, and they fetch the new version.
 - The whole plan is stored as JSON in one row. The last save wins, so if two people save at the same instant, one of those edits can be lost.
-- Short, common names are easy to guess. For a private trip, add something only your group would know, like "Tahoe 2027 Bowd crew".
+- Short, common names are easy to guess. For a private trip, add something only your group would know, like "Tahoe 2027 taco crew".
 
 ### Setup
 1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project (any region; the free tier is plenty).
