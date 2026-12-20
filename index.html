@@ -172,9 +172,14 @@ ol.steps li,ul.eq li{margin:3px 0}
 .totals{position:relative;padding:22px 0 56px}
 .totals::before{content:"";position:absolute;left:50%;top:0;width:100vw;height:1px;transform:translateX(-50%);background:var(--line)}
 .totals[hidden]{display:none}
-.totals .trip{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
-.totals .trip b{font-weight:500;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.totals .trip .sub{margin-left:auto;white-space:nowrap}
+.totals .trip{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
+.totals .trip>div{flex:1;min-width:0}
+.totals .trip b{display:block;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.totals .trip .sub{display:block;margin-top:2px}
+.share{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;font-size:12px}
+.share .ic{width:14px;height:14px}
+.share[hidden]{display:none}
+@media(hover:hover){.share:hover{border-color:var(--ink)}}
 .flat #tree.is-empty::before{display:none}
 /* first-time empty state: a faint outline of the timeline to come */
 .first{overflow:hidden;padding-top:24px;-webkit-mask-image:linear-gradient(#000 0%,transparent 100%);mask-image:linear-gradient(#000 0%,transparent 100%)}
@@ -281,7 +286,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   </div>
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
-  <footer class="totals" id="totals" hidden><div class="trip"><b id="tripName"></b><span class="sub" id="sub"></span></div><div class="stats" id="stats"></div></footer>
+  <footer class="totals" id="totals" hidden><div class="trip"><div><b id="tripName"></b><span class="sub" id="sub"></span></div><button class="share" id="share" type="button" hidden></button></div><div class="stats" id="stats"></div></footer>
 </main>
 <script>
 {
@@ -423,6 +428,7 @@ function renderTotals(){
   $("sub").textContent=a?fmtDate(a)+(b!==a?" to "+fmtDate(b):""):"";
   $("totals").hidden=!days.length;
   $("tripName").textContent=plan.title||"";
+  $("share").hidden=!planId;
   $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
 }
 
@@ -696,13 +702,24 @@ async function start(){
     const view0=view;planId=id;KEY="lets-eat-plan-v2:"+id;VKEY="lets-eat-view:"+id;view=view0;keepView();
     save();try{localStorage.removeItem("lets-eat-draft")}catch(_){}
     history.replaceState(null,"",location.pathname+location.search+"#"+id);
-    api.open(id);
+    api.open(id);renderTotals();
     push();// anything typed while it was being created
   }catch(_){status("Couldn't start the shared trip. It's saved in this browser; the next edit tries again.",true)}
   finally{starting=false}
 }
 
 addEventListener("hashchange",()=>location.reload());
+
+// --- Share: the phone's share sheet where there is one, otherwise copy the link
+const SHARE=`<svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.8v7.4M4.2 4.4 7 1.6l2.8 2.8M3.2 6.6H2.6v5.6h8.8V6.6h-.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const shareLabel=t=>{$("share").innerHTML=SHARE+`<span>${t}</span>`};
+shareLabel("Share trip");
+$("share").onclick=async()=>{
+  const url=location.href,title=plan.title||"Let's Eat";
+  if(navigator.share){try{await navigator.share({title,text:`What should we eat? Add dishes for ${title}.`,url});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);shareLabel("Link copied");setTimeout(()=>shareLabel("Share trip"),2000)}
+  catch(_){prompt("Copy this link to share the trip:",url)}
+};
 
 const saved=load();
 if(saved)plan=saved;

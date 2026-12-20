@@ -24,6 +24,7 @@ It's one static file (`index.html`) with no build step. Open it in a browser to 
 When `config.js` holds a Supabase project, each trip gets its own link, and everyone with that link sees and edits the same plan live. When it's `null`, each browser keeps its own copy.
 
 - **Each trip has its own random link.** The bare site is a blank draft. The first time you name the trip or pick a date, it gets a 20-character random id and the address bar switches to it: `…/lets-eat/#kl0gr1pzq58cz59uw4rz`. Share that link; knowing it is the access code, and it's far too long to guess.
+- **Share trip** (bottom of the page, next to the trip name) opens the phone's share sheet, or copies the link on computers.
 - **The link never changes.** Rename the trip as often as you like; everyone's link keeps working.
 - **A link to a trip that doesn't exist** (say, cut off when copied) says so and opens a blank draft instead of creating it.
 - **Locked down:** browsers can't read the table or list trips. They can only open a trip by its exact id, create a new trip and save an existing one, through three database functions (`get_plan`, `create_plan`, `save_plan`). Nobody can delete a trip.
