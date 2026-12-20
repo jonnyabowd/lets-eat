@@ -153,6 +153,14 @@ body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-7px)}
 body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
 /* Food focus: the dish count sits right after the big meal name */
 .mealfocus .L2>.row .head>.r{margin-left:0}
+/* Remove meal sits where the dish count goes: right-aligned in Show days, beside the name in Show food */
+.flat .L2.nodish>.row{align-items:baseline}
+.flat .L2.nodish>.row .head{flex:0 1 auto;padding-right:0}
+.skipmeal{flex:none;margin:0 46px 0 auto;padding:4px 0;border:0;background:none;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
+.mealfocus .skipmeal{margin-left:4px}
+@media(hover:hover){.skipmeal:hover{color:var(--ink)}}
+.addmeal{display:block;width:100%;text-align:left;padding:14px 16px;border:0;background:none;border-radius:13px;color:var(--mute);font-size:16px;font-weight:500}
+@media(hover:hover){.addmeal:hover{color:var(--ink)}}
 /* the day's date matches the day name's size (it stays Rubik) */
 .L1>.row .head>.r{font-size:calc(24px*var(--dz));line-height:1.1;transition:font-size .154s}
 .mealfocus .L1>.row .head>.r{font-size:20px}
@@ -336,7 +344,9 @@ const emptyMeal=id=>plan.days.some(d=>d.meals.some(m=>m.id===id&&!m.dishes.lengt
 const isOpen=(id,lvl,extra)=>id in view.o?view.o[id]:!extra&&(lvl<view.z||lvl===2&&emptyMeal(id));
 
 // A folded day whose meals all have dishes shows a check instead of a plus.
-const dayDone=day=>day.meals.every(m=>m.dishes.length);
+// Meals someone removed from a day (meal.off) don't count.
+const onMeals=day=>day.meals.filter(m=>!m.off);
+const dayDone=day=>{const ms=onMeals(day);return ms.length>0&&ms.every(m=>m.dishes.length)};
 // Icons are drawn, not typed, so every device shows the same shapes.
 const svg=d=>`<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON={minus:svg("M2.5 6h7"),plus:svg("M6 2.5v7M2.5 6h7"),check:svg("M2.3 6.4l2.5 2.5 4.9-5.3")};
@@ -344,7 +354,7 @@ const glyph=(op,done)=>op?ICON.minus:done?ICON.check:ICON.plus;
 function node(id,lvl,head,kids,o={}){
   const op=isOpen(id,lvl,o.extra);
   const lc=o.lc?` style="--lc:${o.lc}"`:"";
-  return`<div class="node L${lvl}${op?"":" closed"}" data-id="${esc(id)}" data-lvl="${lvl}"${o.extra?' data-extra="1"':""}${o.done?' data-done="1"':""}${lc}>
+  return`<div class="node L${lvl}${op?"":" closed"}${o.cls?" "+o.cls:""}" data-id="${esc(id)}" data-lvl="${lvl}"${o.extra?' data-extra="1"':""}${o.done?' data-done="1"':""}${lc}>
     <div class="row"><button class="tog" data-act="tog" aria-label="${op?"Collapse":"Expand"}" aria-expanded="${op}">${glyph(op,o.done)}</button>
     <button class="head" data-act="tog" aria-expanded="${op}">${head}${o.sum?`<span class="sum">${o.sum}</span>`:""}</button>${o.rowEnd||""}</div>
     ${o.after||""}
@@ -376,14 +386,18 @@ function shopping(meal){
 
 const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
 const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet");
-const daySum=day=>day.meals.map(m=>(m.dishes.length?`<span class="done">${ICON.check}${esc(m.type)}</span>`:esc(m.type+"?"))).join("&ensp;");
+const daySum=day=>onMeals(day).length?onMeals(day).map(m=>(m.dishes.length?`<span class="done">${ICON.check}${esc(m.type)}</span>`:esc(m.type+"?"))).join("&ensp;"):"No meals planned";
 
+// An empty meal offers "Remove meal" where its dish count would be; a removed meal shrinks to "Add <meal>"
+const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">Remove meal</button>`;
 function mealNode(day,meal){
+  if(meal.off)return`<div class="L2 mealoff" style="--lc:${mealColor(meal.type)}"><button class="addmeal" type="button" data-act="addmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">Add ${esc(meal.type.toLowerCase())}</button></div>`;
   const shop=shopping(meal);
   const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
     <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more">Add more food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
     ${shop.length?node(meal.id+"-s",4,`Shopping list for this meal <span class="r">${plural(shop.length,"item")}</span>`,`<ul class="ing">${shop.map(s=>`<li><span class="q" title="${esc(s.qs.join(" + "))}">${esc(s.qs.join(" + "))}</span><span>${esc(s.i)}</span></li>`).join("")}</ul>`,{extra:1}):""}`;
-  return node(meal.id,2,mealHead(meal),kids,{lc:mealColor(meal.type),sum:mealSum(meal)});
+  const empty=!meal.dishes.length;
+  return node(meal.id,2,mealHead(meal),kids,{lc:mealColor(meal.type),sum:mealSum(meal),cls:empty?"nodish":"",rowEnd:empty?skipBtn(day,meal):""});
 }
 
 function dayNode(day){
@@ -432,7 +446,7 @@ function renderTotals(){
   $("totals").hidden=!days.length;
   $("tripName").textContent=plan.title||"";
   $("share").hidden=!planId;
-  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+d.meals.length,0),"meal"],[all.length,"dish","dishes"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
+  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+onMeals(d).length,0),"meal"],[all.length,"dish","dishes"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
 }
 
 // Update one meal's and its day's headers and the page totals, leaving the rest of the timeline alone
@@ -441,6 +455,8 @@ function refreshCounts(d,m){
   const set=(id,html)=>{const h=document.querySelector(`.node[data-id="${CSS.escape(id)}"]>.row .head`);if(h)h.innerHTML=html};
   set(m,mealHead(meal)+`<span class="sum">${mealSum(meal)}</span>`);
   set(d,`<h2>${esc(fmtDay(day.date))}</h2><span class="r">${esc(fmtDate(day.date))}</span><span class="sum">${daySum(day)}</span>`);
+  const mn=document.querySelector(`.node[data-id="${CSS.escape(m)}"]`);
+  if(mn&&meal.dishes.length){mn.classList.remove("nodish");mn.querySelector(":scope>.row>.skipmeal")?.remove()}
   const dn=document.querySelector(`.node[data-id="${CSS.escape(d)}"]`);
   if(dn){dn.toggleAttribute("data-done",dayDone(day));setOpen(dn,!dn.classList.contains("closed"))}
   renderTotals();
@@ -468,6 +484,12 @@ document.addEventListener("click",e=>{
   else if(a==="more"){const w=b.closest(".addwrap");w.classList.remove("collapsed");w.querySelector("input").focus()}
   else if(a==="editname")editName(b);
   else if(a==="fold"){const n=toggle(b,false);if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:"start"})}
+  else if(a==="skipmeal"){const{meal}=find(ds.d,ds.m);if(meal&&!meal.dishes.length){meal.off=true;commit()}}
+  else if(a==="addmeal"){
+    const{meal}=find(ds.d,ds.m);if(!meal)return;
+    delete meal.off;view.o[meal.id]=true;keepView();commit();
+    document.querySelector(`.adddish[data-m="${CSS.escape(meal.id)}"] input`)?.focus();
+  }
   else if(a==="deldish"){
     if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Remove"}},3000);return}
     const{meal}=find(ds.d,ds.m);if(meal){meal.dishes=meal.dishes.filter(x=>x.id!==ds.x);commit()}
