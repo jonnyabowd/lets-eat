@@ -11,6 +11,9 @@ create table if not exists public.plans (
 
 alter table public.plans enable row level security;
 
+-- Projects made without "Grant API access to new tables automatically" need this for the browser to see the table
+grant select, insert, update on public.plans to anon, authenticated;
+
 -- Anyone with the link can read and edit a trip, like a shared doc. Nobody can delete one.
 drop policy if exists "read plans"   on public.plans;
 drop policy if exists "add plans"    on public.plans;
