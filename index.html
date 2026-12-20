@@ -15,9 +15,9 @@
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
    TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Jockey One for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--disp:"Jockey One";--dz:1;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--err:hsl(4 70% 68%);--disp:"Jockey One";--dz:1;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 /* light mode: the same hue with the lightness steps flipped */
-:root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
+:root.light{color-scheme:light;--err:hsl(4 62% 44%);--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -67,6 +67,10 @@ header input.title::placeholder{color:var(--acc);opacity:.6}
 /* Until the trip has a name, and while it's being edited, it looks like a field; once named it's plain text */
 header input.title:placeholder-shown,header input.title:focus{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:12px;outline:0}
 header input.title:focus{border-color:var(--acc)}
+/* a taken name keeps the field look, with a warm red edge and note */
+header input.title.err{border:1px solid var(--err);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:12px;outline:0}
+.titleerr{margin:6px 0 0;font-size:12px;color:var(--err)}
+header input.title[aria-busy=true]{opacity:.6}
 .sub{color:var(--mute);margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
@@ -265,7 +269,8 @@ ol.steps li,ul.eq li{margin:3px 0}
           <div class="fonts" id="fonts" role="group" aria-label="Title font"></div>
         </div>
       </div>
-      <input class="title" id="title" aria-label="Trip name" placeholder="Enter trip name">
+      <input class="title" id="title" aria-label="Trip name" placeholder="Enter trip name" aria-describedby="titleErr" enterkeyhint="done">
+      <p class="titleerr" id="titleErr" role="alert" hidden></p>
     </div>
   </div>
 </header>
@@ -307,10 +312,12 @@ let plan=blank();
 const $=id=>document.getElementById(id);
 const mealColor=t=>(MEALS.find(x=>x[0]===t)||MEALS[2])[1];
 const plural=(n,w,p)=>n+" "+(n===1?w:(p||w+"s"));
-const planId=location.hash.slice(1).replace(/[^A-Za-z0-9-]/g,"").slice(0,60)||"main";
+// A trip's link is its hyphenated name (…/#west-texas-crew-meetup); with no name it's an unsaved draft
+const slugify=t=>t.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
+let planId=slugify(decodeURIComponent(location.hash.slice(1)));
 
 // --- Fold state: a detail level for the whole tree, plus per-row overrides. Kept per viewer, not shared.
-const VKEY="lets-eat-view:"+planId;
+const VKEY="lets-eat-view:"+(planId||"draft");
 let view={z:3,o:{}};
 try{const v=JSON.parse(localStorage.getItem(VKEY));if(v&&v.z)view={z:v.z>1?3:1,o:v.o||{}}}catch(_){}
 document.body.classList.add("flat");
@@ -535,7 +542,8 @@ $("zoom").onclick=e=>{
   document.querySelectorAll("#tree .node").forEach(n=>setOpen(n,isOpen(n.dataset.id,+n.dataset.lvl,n.dataset.extra)));
 };
 // Saving the name must not redraw the timeline: leaving the field by tapping a button would lose that tap
-$("title").onchange=()=>{plan.title=$("title").value.trim();renderTotals();commit(true)};
+$("title").onchange=()=>{plan.title=$("title").value.trim();renderTotals();if(planId)commit(true);else{save();claim()}};
+$("title").oninput=()=>{if(!$("titleErr").hidden)titleErr("")};
 
 // --- Emoji picker: tap the title's emoji to choose another; the plate is the default
 function emojiOpen(on){
@@ -640,7 +648,7 @@ $("start").onchange=()=>setRange("start");$("end").onchange=()=>setRange("end");
 
 // --- Storage: a copy always lives in this browser. When config.js holds a Supabase project,
 // the module script below connects and the shared plan in Supabase becomes the source of truth.
-const KEY="lets-eat-plan-v2:"+planId;
+let KEY=planId?"lets-eat-plan-v2:"+planId:"lets-eat-draft";
 // Routine save messages stay hidden; only problems show
 const status=(t,problem)=>{$("sync").textContent=problem?t:"";$("sync").hidden=!problem};
 function load(){try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&Array.isArray(p.days))return p}catch(_){}return null}
@@ -658,15 +666,41 @@ function commit(quiet){
   if(saver)push();else status(ok?"":"Couldn't save in this browser",!ok);
 }
 
+// The database part (module script below) hands over its trip helpers here, or null without one
+let dbReady;const db=new Promise(r=>dbReady=r);
+const cfgOk=window.LETS_EAT_SUPABASE&&window.LETS_EAT_SUPABASE.url;
+if(!cfgOk)dbReady(null);
 window.letsEat={
-  planId,status:t=>status(t,true),
-  connect(fn){saver=fn;status("Connecting to the shared plan…")},
+  planId,status:t=>status(t,true),dbReady,
+  connect(fn){saver=fn},
   remote(p){
     if(!p||!Array.isArray(p.days))return;
     plan=p;fillDays();save();render(true);status("");
   },
-  seed(){push()}
+  // a link to a trip that doesn't exist: say so and fall back to a fresh draft
+  notFound(){
+    status(`There's no trip at “${planId}”. Check the link, or name a new trip to start one.`,true);
+    planId="";KEY="lets-eat-draft";saver=null;history.replaceState(null,"",location.pathname+location.search);
+  }
 };
+
+// Naming a draft claims that name as the trip's link. A taken name is refused, not joined.
+const titleErr=t=>{$("titleErr").textContent=t||"";$("titleErr").hidden=!t;$("title").classList.toggle("err",!!t)};
+async function claim(){
+  const name=plan.title,slug=slugify(name||"");
+  if(!name){titleErr("");return}
+  if(!slug){titleErr("Use some letters or numbers in the trip name.");return}
+  titleErr("");$("title").setAttribute("aria-busy","true");
+  let ok;
+  try{const api=await db;ok=api?await api.create(slug,plan):cfgOk?null:true}
+  catch(_){ok=null}
+  $("title").removeAttribute("aria-busy");
+  if(plan.title!==name)return;// renamed again while checking
+  if(ok===null){titleErr("Couldn't create the trip. Check your connection and try again.");return}
+  if(!ok){titleErr(`“${name}” is already taken. Try another name.`);$("title").focus();return}
+  try{localStorage.setItem("lets-eat-plan-v2:"+slug,JSON.stringify(plan));localStorage.removeItem("lets-eat-draft")}catch(_){}
+  location.hash=slug;// opens the new trip at its own link
+}
 
 addEventListener("hashchange",()=>location.reload());
 
@@ -678,24 +712,31 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.rem
 }
 </script>
 <script type="module">
-// Shared plan via Supabase. Off until config.js sets window.LETS_EAT_SUPABASE; supabase.sql makes the table.
+// Shared trips via Supabase. Off until config.js sets window.LETS_EAT_SUPABASE; supabase.sql sets up the database.
+// Browsers only reach trips through three functions: get_plan, create_plan and save_plan.
 const cfg=window.LETS_EAT_SUPABASE,app=window.letsEat;
 if(cfg&&cfg.url&&cfg.anonKey&&app){
   try{
     const{createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-    const db=createClient(cfg.url,cfg.anonKey),id=app.planId;
-    // Each write is stamped with a fresh rev; the live feed echoes our own writes back, and those are skipped
-    const mine=new Set();
-    app.connect(p=>{const rev=crypto.randomUUID();mine.add(rev);
-      return db.from("plans").upsert({id,plan:p,rev}).then(({error})=>{if(error)throw error})});
-    const take=row=>{if(!row||mine.has(row.rev))return;app.remote(row.plan)};
-    db.channel("plan:"+id)
-      .on("postgres_changes",{event:"*",schema:"public",table:"plans",filter:"id=eq."+id},e=>take(e.new))
-      .subscribe(st=>{if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")app.status("Live updates paused. Reload to see others' changes.")});
-    const{data,error}=await db.from("plans").select("plan,rev").eq("id",id).maybeSingle();
-    if(error)throw error;
-    if(data)app.remote(data.plan);else app.seed();
-  }catch(_){app.status("Couldn't reach the shared plan. Edits are saved in this browser.")}
+    const sb=createClient(cfg.url,cfg.anonKey),id=app.planId;
+    const call=(fn,args)=>sb.rpc(fn,args).then(({data,error})=>{if(error)throw error;return data});
+    app.dbReady({create:(slug,p)=>call("create_plan",{p_id:slug,p_plan:p})});
+    if(id){
+      // Each save pings everyone else on the trip's channel, and they fetch the new version
+      const ch=sb.channel("trip:"+id,{config:{broadcast:{self:false}}});
+      const pull=()=>call("get_plan",{p_id:id}).then(p=>{if(p)app.remote(p)}).catch(()=>{});
+      const p=await call("get_plan",{p_id:id});
+      if(!p){app.notFound();}
+      else{
+        app.remote(p);
+        app.connect(plan=>call("save_plan",{p_id:id,p_plan:plan}).then(ok=>{if(!ok)throw new Error("gone");ch.send({type:"broadcast",event:"saved",payload:{}})}));
+        ch.on("broadcast",{event:"saved"},pull)
+          .subscribe(st=>{if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")app.status("Live updates paused. Reload to see others' changes.")});
+        // catch up after the phone wakes or the tab comes back
+        document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+      }
+    }
+  }catch(_){app.dbReady(null);app.status("Couldn't reach the shared trips. Edits are saved in this browser.")}
 }
 </script>
 </body>

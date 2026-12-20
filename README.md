@@ -21,15 +21,19 @@ It's one static file (`index.html`) with no build step. Open it in a browser to 
 
 ## Shared plan (Supabase)
 
-When `config.js` holds a Supabase project, everyone with the link sees and edits the same plan, and changes show up live. When it's `null`, each browser keeps its own copy.
+When `config.js` holds a Supabase project, each trip gets its own link, and everyone with that link sees and edits the same plan live. When it's `null`, each browser keeps its own copy.
 
-- Each gathering is one row in the `plans` table. The link's `#name` picks it: `…/lets-eat/#ski-trip` is a separate plan, and no `#` means `main`.
-- The whole plan is stored as JSON in that row. The last save wins, so if two people save at the same instant, one of those edits can be lost.
-- `supabase.sql` turns on row-level security: anyone with the link can read and edit, nobody can delete.
+- **The trip name is the link.** The bare site is a blank draft. Naming the trip claims that name, hyphenated, as its link: "West Texas Crew Meetup" becomes `…/lets-eat/#west-texas-crew-meetup`, and the address bar switches to it. Share that link; knowing it is the access code.
+- **Names are first come, first served.** If the name is taken, the field turns red and asks for another one; it never joins someone else's trip. Renaming a trip later changes its title but keeps its link.
+- **A link to a trip that doesn't exist** says so and opens a blank draft instead of creating it.
+- **Locked down:** browsers can't read the table or list trips. They can only open a trip by exact name, claim a new name and save an existing trip, through three database functions (`get_plan`, `create_plan`, `save_plan`). Nobody can delete a trip.
+- Live updates go over a broadcast channel per trip: each save pings everyone else on that trip, and they fetch the new version.
+- The whole plan is stored as JSON in one row. The last save wins, so if two people save at the same instant, one of those edits can be lost.
+- Short, common names are easy to guess. For a private trip, add something only your group would know, like "Tahoe 2027 Bowd crew".
 
 ### Setup
 1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project (any region; the free tier is plenty).
-2. Open **SQL Editor → New query**, paste the contents of `supabase.sql` and click **Run**.
+2. Open **SQL Editor → New query**, paste the contents of `supabase.sql` and click **Run**. It's safe to run again after changes.
 3. Open **Project Settings → API** (or **Connect**) and copy the **Project URL** and the **anon public** key.
 4. Put them in `config.js`: `window.LETS_EAT_SUPABASE = { url: "https://xxxx.supabase.co", anonKey: "eyJ..." };`
 
