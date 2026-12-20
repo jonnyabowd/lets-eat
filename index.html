@@ -159,7 +159,9 @@ body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
 .skipmeal{flex:none;margin:0 46px 0 auto;padding:4px 0;border:0;background:none;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
 .mealfocus .skipmeal{margin-left:4px}
 @media(hover:hover){.skipmeal:hover{color:var(--ink)}}
-.addmeal{display:block;width:100%;text-align:left;padding:14px 16px;border:0;background:none;border-radius:13px;color:var(--mute);font-size:16px;font-weight:500}
+/* a removed meal is just a small "Add lunch" link, styled like the Remove meal link that hid it */
+.flat .L2.mealoff{border:0;background:none;border-radius:0;margin-top:6px}
+.addmeal{display:block;padding:4px 0;border:0;background:none;text-align:left;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
 @media(hover:hover){.addmeal:hover{color:var(--ink)}}
 /* the day's date matches the day name's size (it stays Rubik) */
 .L1>.row .head>.r{font-size:calc(24px*var(--dz));line-height:1.1;transition:font-size .154s}
