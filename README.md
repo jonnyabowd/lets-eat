@@ -19,22 +19,21 @@ A new plan starts empty: no trip name and no dates. A short note above the date 
 
 It's one static file (`index.html`) with no build step. Open it in a browser to run it locally.
 
-## Shared plan (Firebase Firestore)
+## Shared plan (Supabase)
 
-When `config.js` holds a Firebase config, everyone with the link sees and edits the same plan, and changes show up live. When it's `null`, each browser keeps its own copy.
+When `config.js` holds a Supabase project, everyone with the link sees and edits the same plan, and changes show up live. When it's `null`, each browser keeps its own copy.
 
-- Each gathering is one Firestore document, `plans/<name>`. The link's `#name` picks it: `…/lets-eat/#ski-trip` is a separate plan, and no `#` means `main`.
-- The plan is stored as one JSON string, because Firestore can't hold nested arrays. The last save wins, so if two people save at the same instant, one of those edits can be lost.
-- `firestore.rules` lets anyone with the link read and edit, but blocks deletes and any other data.
+- Each gathering is one row in the `plans` table. The link's `#name` picks it: `…/lets-eat/#ski-trip` is a separate plan, and no `#` means `main`.
+- The whole plan is stored as JSON in that row. The last save wins, so if two people save at the same instant, one of those edits can be lost.
+- `supabase.sql` turns on row-level security: anyone with the link can read and edit, nobody can delete.
 
 ### Setup
-1. In the [Firebase console](https://console.firebase.google.com), create a project. Google Analytics isn't needed.
-2. Go to **Build → Firestore Database → Create database**, pick a region and start in **production mode**.
-3. On the **Rules** tab, paste the contents of `firestore.rules` and publish.
-4. Go to **Project settings → General → Your apps → Web (`</>`)**, register an app and copy the `firebaseConfig` object.
-5. Put it in `config.js`: `window.LETS_EAT_FIREBASE = { apiKey: "...", projectId: "...", ... };`
+1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project (any region; the free tier is plenty).
+2. Open **SQL Editor → New query**, paste the contents of `supabase.sql` and click **Run**.
+3. Open **Project Settings → API** (or **Connect**) and copy the **Project URL** and the **anon public** key.
+4. Put them in `config.js`: `window.LETS_EAT_SUPABASE = { url: "https://xxxx.supabase.co", anonKey: "eyJ..." };`
 
-The web config values aren't secret; the rules protect the data. GitHub may still flag the API key. To lock it down, restrict the key to `jonnyabowd.github.io` in Google Cloud Console → APIs & Services → Credentials.
+The URL and anon key are meant to be public; row-level security protects the data. Never put the `service_role` key in `config.js`.
 
 ## Deploy (GitHub Pages)
 

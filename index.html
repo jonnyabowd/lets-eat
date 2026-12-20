@@ -638,8 +638,8 @@ function setRange(which){
 }
 $("start").onchange=()=>setRange("start");$("end").onchange=()=>setRange("end");
 
-// --- Storage: a copy always lives in this browser. When config.js holds a Firebase config,
-// the module script below connects and the shared plan in Firestore becomes the source of truth.
+// --- Storage: a copy always lives in this browser. When config.js holds a Supabase project,
+// the module script below connects and the shared plan in Supabase becomes the source of truth.
 const KEY="lets-eat-plan-v2:"+planId;
 // Routine save messages stay hidden; only problems show
 const status=(t,problem)=>{$("sync").textContent=problem?t:"";$("sync").hidden=!problem};
@@ -663,7 +663,7 @@ window.letsEat={
   connect(fn){saver=fn;status("Connecting to the shared plan…")},
   remote(p){
     if(!p||!Array.isArray(p.days))return;
-    plan=p;save();render(true);status("");
+    plan=p;fillDays();save();render(true);status("");
   },
   seed(){push()}
 };
@@ -678,21 +678,24 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.rem
 }
 </script>
 <script type="module">
-// Shared plan via Firebase Firestore. Off until config.js sets window.LETS_EAT_FIREBASE.
-const cfg=window.LETS_EAT_FIREBASE,app=window.letsEat;
-if(cfg&&cfg.projectId&&app){
+// Shared plan via Supabase. Off until config.js sets window.LETS_EAT_SUPABASE; supabase.sql makes the table.
+const cfg=window.LETS_EAT_SUPABASE,app=window.letsEat;
+if(cfg&&cfg.url&&cfg.anonKey&&app){
   try{
-    const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
-    const[{initializeApp},fs]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-firestore.js")]);
-    const ref=fs.doc(fs.getFirestore(initializeApp(cfg)),"plans",app.planId);
-    // Firestore can't hold nested arrays, so the plan is stored as one JSON string
-    app.connect(p=>fs.setDoc(ref,{plan:JSON.stringify(p),updatedAt:fs.serverTimestamp()}));
-    fs.onSnapshot(ref,s=>{
-      if(s.metadata.hasPendingWrites)return;
-      if(!s.exists()){app.seed();return}
-      try{app.remote(JSON.parse(s.data().plan))}catch(_){app.status("The shared plan couldn't be read. Showing this browser's copy.")}
-    },e=>app.status("Couldn't reach the shared plan ("+(e.code||"error")+"). Edits are saved in this browser."));
-  }catch(_){app.status("Couldn't load the shared database. Edits are saved in this browser.")}
+    const{createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    const db=createClient(cfg.url,cfg.anonKey),id=app.planId;
+    // Each write is stamped with a fresh rev; the live feed echoes our own writes back, and those are skipped
+    const mine=new Set();
+    app.connect(p=>{const rev=crypto.randomUUID();mine.add(rev);
+      return db.from("plans").upsert({id,plan:p,rev}).then(({error})=>{if(error)throw error})});
+    const take=row=>{if(!row||mine.has(row.rev))return;app.remote(row.plan)};
+    db.channel("plan:"+id)
+      .on("postgres_changes",{event:"*",schema:"public",table:"plans",filter:"id=eq."+id},e=>take(e.new))
+      .subscribe(st=>{if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")app.status("Live updates paused. Reload to see others' changes.")});
+    const{data,error}=await db.from("plans").select("plan,rev").eq("id",id).maybeSingle();
+    if(error)throw error;
+    if(data)app.remote(data.plan);else app.seed();
+  }catch(_){app.status("Couldn't reach the shared plan. Edits are saved in this browser.")}
 }
 </script>
 </body>
