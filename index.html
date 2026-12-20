@@ -391,7 +391,7 @@ const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned 
 const daySum=day=>onMeals(day).length?onMeals(day).map(m=>(m.dishes.length?`<span class="done">${ICON.check}${esc(m.type)}</span>`:esc(m.type+"?"))).join("&ensp;"):"No meals planned";
 
 // An empty meal offers "Remove meal" where its dish count would be; a removed meal shrinks to "Add <meal>"
-const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">Remove meal</button>`;
+const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" aria-label="Remove ${esc(meal.type.toLowerCase())}">Remove</button>`;
 function mealNode(day,meal){
   if(meal.off)return`<div class="L2 mealoff" style="--lc:${mealColor(meal.type)}"><button class="addmeal" type="button" data-act="addmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">Add ${esc(meal.type.toLowerCase())}</button></div>`;
   const shop=shopping(meal);
