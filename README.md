@@ -23,13 +23,12 @@ It's one static file (`index.html`) with no build step. Open it in a browser to 
 
 When `config.js` holds a Supabase project, each trip gets its own link, and everyone with that link sees and edits the same plan live. When it's `null`, each browser keeps its own copy.
 
-- **The trip name is the link.** The bare site is a blank draft. Naming the trip claims that name, hyphenated, as its link: "West Texas Crew Meetup" becomes `…/lets-eat/#west-texas-crew-meetup`, and the address bar switches to it. Share that link; knowing it is the access code.
-- **Names are first come, first served.** If the name is taken, the field turns red and asks for another one; it never joins someone else's trip. Renaming a trip later changes its title but keeps its link.
-- **A link to a trip that doesn't exist** says so and opens a blank draft instead of creating it.
-- **Locked down:** browsers can't read the table or list trips. They can only open a trip by exact name, claim a new name and save an existing trip, through three database functions (`get_plan`, `create_plan`, `save_plan`). Nobody can delete a trip.
+- **Each trip has its own random link.** The bare site is a blank draft. The first time you name the trip or pick a date, it gets a 20-character random id and the address bar switches to it: `…/lets-eat/#kl0gr1pzq58cz59uw4rz`. Share that link; knowing it is the access code, and it's far too long to guess.
+- **The link never changes.** Rename the trip as often as you like; everyone's link keeps working.
+- **A link to a trip that doesn't exist** (say, cut off when copied) says so and opens a blank draft instead of creating it.
+- **Locked down:** browsers can't read the table or list trips. They can only open a trip by its exact id, create a new trip and save an existing one, through three database functions (`get_plan`, `create_plan`, `save_plan`). Nobody can delete a trip.
 - Live updates go over a broadcast channel per trip: each save pings everyone else on that trip, and they fetch the new version.
 - The whole plan is stored as JSON in one row. The last save wins, so if two people save at the same instant, one of those edits can be lost.
-- Short, common names are easy to guess. For a private trip, add something only your group would know, like "Tahoe 2027 taco crew".
 
 ### Setup
 1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project (any region; the free tier is plenty).
