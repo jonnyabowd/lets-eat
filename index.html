@@ -74,8 +74,7 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .mepop input:not([type=file]){flex:1;min-width:0;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .mepop input:focus{border-color:var(--acc);outline:0}
 #meGrid{border-top:1px solid var(--line)}
-.meother{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
-.meother .btn{display:inline-grid;place-items:center;color:var(--ink);cursor:pointer}
+.mehead .btn{flex:none;display:inline-grid;place-items:center;padding:0 12px;white-space:nowrap;color:var(--ink);cursor:pointer}
 .mepop .link[hidden]{display:none}
 #meColors button{background:hsl(var(--sh) var(--s) 58%) padding-box}
 /* emoji picker: a small panel under the title */
@@ -343,11 +342,10 @@ ol.steps li,ul.eq li{margin:3px 0}
 </header>
 <div class="picker" id="picker" role="group" aria-label="Who's this from?" hidden></div>
 <div class="emojis mepop" id="mePop" role="dialog" aria-label="Edit avatar" hidden>
-  <div class="mehead"><span id="mePreview"></span><input id="meName" autocomplete="off" placeholder="Name" aria-label="Name" enterkeyhint="done"></div>
+  <div class="mehead"><span id="mePreview"></span><input type="file" id="meFile" accept="image/*" hidden><label class="btn" for="meFile">Upload photo</label><input id="meName" autocomplete="off" placeholder="Name" aria-label="Name" enterkeyhint="done"></div>
   <div id="meGrid"></div>
   <div class="any"><input id="meEmojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji for the avatar" enterkeyhint="done"><button class="link" id="meNoEmoji" type="button">Use letter</button></div>
   <div class="themes"><div class="swatches" id="meColors" role="group" aria-label="Avatar colour"></div></div>
-  <div class="meother"><input type="file" id="meFile" accept="image/*" hidden><label class="btn" for="meFile">Upload photo</label></div>
   <div class="popsave"><button type="button" id="meSave">Save</button></div>
 </div>
 <main class="wrap">
