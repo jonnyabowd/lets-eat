@@ -742,7 +742,7 @@ $("hue").onchange=()=>setHue(+$("hue").value,true);
 // --- Title font: the title, focused headings and stat numbers share one display face.
 // Fonts load from Google Fonts only when needed: the chosen one at start, all six when the picker opens.
 // z evens out their sizes, since some faces run much wider or taller than Jockey One.
-const FONTS=[["Jockey One",1],["Bagel Fat One",.82],["Pacifico",.8],["Bungee",.7],["Lilita One",.9],["Shrikhand",.78]];
+const FONTS=[["Jockey One",1],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Shrikhand",.78]];
 const fontLoaded=new Set(["Jockey One"]);
 function loadFonts(names){
   names=names.filter(n=>!fontLoaded.has(n));if(!names.length)return;names.forEach(n=>fontLoaded.add(n));
