@@ -68,6 +68,19 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .dish .who .av,.dish .who .noone.sm{width:24px;height:24px;font-size:12px}
 .dish .who .av.emo{font-size:15px}
 .dish .who .noone.sm .ic{width:14px;height:14px}
+/* photo crop: drag and zoom the photo inside the circle it'll be shown in */
+.crop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:hsl(var(--h) 30% 4%/.7)}
+.crop[hidden]{display:none}
+.cropcard{width:min(320px,100%);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
+.crophint{margin:0;font-size:12px;color:var(--mute);text-align:center}
+.cropview{width:min(240px,calc(100vw - 96px));aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;background:var(--card);box-shadow:0 0 0 2px var(--line)}
+.cropview:active{cursor:grabbing}
+.cropview canvas{display:block;width:100%;height:100%}
+.cropzoom{display:flex;align-items:center;gap:10px;width:100%;font-size:12px;font-weight:500;color:var(--mute)}
+.cropzoom input{flex:1;min-width:0;accent-color:var(--acc)}
+.cropbtns{display:flex;gap:8px;width:100%}
+.cropbtns button{flex:1;min-height:44px;border-radius:10px;font-size:16px;font-weight:500}
+.cropbtns .go{border:0;background:var(--acc);color:var(--bg)}
 .popsave{padding:12px 10px;border-top:1px solid var(--line)}
 .popsave button{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--bg);font-size:16px;font-weight:500}
 .emojis.mepop{position:fixed;z-index:30}
@@ -348,6 +361,14 @@ ol.steps li,ul.eq li{margin:3px 0}
     </div>
   </div>
 </header>
+<div class="crop" id="crop" role="dialog" aria-modal="true" aria-label="Crop photo" hidden>
+  <div class="cropcard">
+    <p class="crophint">Drag to move, pinch or slide to zoom</p>
+    <div class="cropview" id="cropView"><canvas id="cropCanvas"></canvas></div>
+    <label class="cropzoom"><span>Zoom</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></label>
+    <div class="cropbtns"><button class="btn" id="cropCancel" type="button">Cancel</button><button class="go" id="cropUse" type="button">Use photo</button></div>
+  </div>
+</div>
 <div class="picker" id="picker" role="group" aria-label="Who's this from?" hidden></div>
 <div class="emojis mepop" id="mePop" role="dialog" aria-label="Edit avatar" hidden>
   <div class="mehead"><span id="mePreview"></span><input id="meName" autocomplete="off" placeholder="Enter name" aria-label="Name" enterkeyhint="done"><button class="link" id="meNoEmoji" type="button">Use letter</button></div>
@@ -877,20 +898,56 @@ $("meRemove").onclick=()=>{
   const a=meClose();commit();(a&&a.isConnected?a:whoBtn(a&&{x:a.dataset.x}))?.focus({preventScroll:true});
 };
 $("meNoEmoji").onclick=()=>{const p=editing();if(p){delete p.photo;delete p.emoji;meSaved()}};
+// A new photo opens the crop view: drag to move it, pinch, scroll or slide to zoom, then it's shrunk
+// to a 96px JPEG of what's in the circle. Big photos are scaled down first so dragging stays smooth.
 $("meFile").onchange=async()=>{
   const f=$("meFile").files[0];$("meFile").value="";if(!f)return;
   try{
-    const img=await createImageBitmap(f),n=96,c=document.createElement("canvas");c.width=c.height=n;
-    const k=Math.min(img.width,img.height);// centre square crop
-    c.getContext("2d").drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,n,n);
-    ensureMe().photo=c.toDataURL("image/jpeg",.82);meSaved();
+    let img=await createImageBitmap(f);const big=Math.max(img.width,img.height);
+    if(big>1200){const k=1200/big,c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);img=c}
+    cropOpen(img);
   }catch(_){status("Couldn't read that photo. Try a JPEG or PNG.",true)}
+};
+const CV=240;// the crop circle's size in its own units; offsets are kept in these
+let crop=null;
+function cropOpen(img){crop={img,z:1,x:0,y:0};$("cropZoom").value=1;$("crop").hidden=false;cropDraw();$("cropUse").focus({preventScroll:true})}
+function cropClose(){$("crop").hidden=true;crop=null}
+// keep the photo covering the whole circle; returns its scale
+function cropFit(){
+  const c=crop,s=c.z*CV/Math.min(c.img.width,c.img.height),mx=(c.img.width*s-CV)/2,my=(c.img.height*s-CV)/2;
+  c.x=Math.max(-mx,Math.min(mx,c.x));c.y=Math.max(-my,Math.min(my,c.y));return s;
+}
+function cropPaint(ctx,size){
+  const c=crop,k=size/CV,s=cropFit()*k,w=c.img.width*s,h=c.img.height*s;
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);
+  ctx.drawImage(c.img,size/2+c.x*k-w/2,size/2+c.y*k-h/2,w,h);
+}
+function cropDraw(){const cv=$("cropCanvas"),n=Math.round(CV*Math.min(devicePixelRatio||1,3));if(cv.width!==n)cv.width=cv.height=n;cropPaint(cv.getContext("2d"),n)}
+function cropZoom(z){if(!crop)return;z=Math.max(1,Math.min(4,z));crop.x*=z/crop.z;crop.y*=z/crop.z;crop.z=z;$("cropZoom").value=z;cropDraw()}
+{const v=$("cropView"),pts=new Map();let pinch=null;
+  v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:crop.z}}};
+  v.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!crop)return;
+    const k=CV/v.clientWidth;
+    if(pts.size===1){crop.x+=(e.clientX-p.x)*k;crop.y+=(e.clientY-p.y)*k}
+    p.x=e.clientX;p.y=e.clientY;
+    if(pts.size===2&&pinch){const[a,b]=[...pts.values()];cropZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)}else cropDraw()};
+  v.onpointerup=v.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+  v.addEventListener("wheel",e=>{e.preventDefault();if(crop)cropZoom(crop.z*Math.exp(-e.deltaY/300))},{passive:false});
+}
+$("cropZoom").oninput=()=>cropZoom(+$("cropZoom").value);
+$("cropCancel").onclick=cropClose;
+$("cropUse").onclick=()=>{
+  if(!crop)return;const n=96,c=document.createElement("canvas");c.width=c.height=n;cropPaint(c.getContext("2d"),n);
+  const p=ensureMe();p.photo=c.toDataURL("image/jpeg",.82);cropClose();meSaved();
 };
 // (a tap on something a panel just redrew has no parent any more; that's still inside)
 document.addEventListener("click",e=>{if(e.target.isConnected&&!e.target.closest("#picker,[data-act=pickwho]"))closePicker()});
-document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#picker,[data-act=pickwho]"))meClose()});
+document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#picker,#crop,[data-act=pickwho]"))meClose()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
-  if(!$("picker").hidden){const t=pickFor;closePicker();whoBtn(t)?.focus()}
+  if(!$("crop").hidden)cropClose();
+  else if(!$("picker").hidden){const t=pickFor;closePicker();whoBtn(t)?.focus()}
   else if(!$("mePop").hidden)meClose()?.focus()});
 addEventListener("scroll",()=>{closePicker();placeMe()},{passive:true});addEventListener("resize",()=>{closePicker();placeMe()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
