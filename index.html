@@ -161,6 +161,7 @@ body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
 @media(hover:hover){.skipmeal:hover{color:var(--ink)}}
 /* a removed meal is just a small "Add lunch" link, styled like the Remove meal link that hid it */
 .flat .L2.mealoff{border:0;background:none;border-radius:0;margin-top:6px}
+.addmeal .ic{width:10px;height:10px;margin-right:6px;vertical-align:-1px}
 .addmeal{display:block;padding:4px 0;border:0;background:none;text-align:left;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
 @media(hover:hover){.addmeal:hover{color:var(--ink)}}
 /* the day's date matches the day name's size (it stays Rubik) */
@@ -393,7 +394,7 @@ const daySum=day=>onMeals(day).length?onMeals(day).map(m=>(m.dishes.length?`<spa
 // An empty meal offers "Remove meal" where its dish count would be; a removed meal shrinks to "Add <meal>"
 const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" aria-label="Remove ${esc(meal.type.toLowerCase())}">Remove</button>`;
 function mealNode(day,meal){
-  if(meal.off)return`<div class="L2 mealoff" style="--lc:${mealColor(meal.type)}"><button class="addmeal" type="button" data-act="addmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">Add ${esc(meal.type.toLowerCase())}</button></div>`;
+  if(meal.off)return`<div class="L2 mealoff" style="--lc:${mealColor(meal.type)}"><button class="addmeal" type="button" data-act="addmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}">${ICON.plus}Add ${esc(meal.type.toLowerCase())}</button></div>`;
   const shop=shopping(meal);
   const kids=`${meal.dishes.map(x=>dishNode(day,meal,x)).join("")}
     <div class="addwrap${meal.dishes.length?" collapsed":""}"><button class="link morefood" type="button" data-act="more">Add more food</button><form class="adddish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}"><input name="dish" autocomplete="off" enterkeyhint="done" placeholder="What’s for ${esc(meal.type.toLowerCase())}" aria-label="Dish name for ${esc(meal.type)}"><button class="btn" type="submit">Add</button></form></div>
