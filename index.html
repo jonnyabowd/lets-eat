@@ -52,6 +52,7 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .noone.sm .ic{width:12px;height:12px}
 .noone.lg{width:56px;height:56px}
 .noone.lg .ic{width:26px;height:26px}
+.noone.lg .ic path{stroke-width:.92}/* 2px at this size, like the circle's border */
 @media(hover:hover){.pp:hover .noone{border-color:var(--mute)}}
 /* the switcher: everyone as big, easy-to-tap circles in a pill that opens over whatever was tapped */
 .picker{position:fixed;z-index:30;display:flex;gap:8px;align-items:center;padding:6px;max-width:calc(100vw - 16px);overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px var(--shade);animation:pickin .16s ease-out}
@@ -787,7 +788,7 @@ const whoBtn=t=>t&&document.querySelector(`.dish[data-x="${CSS.escape(t.x)}"] .w
 function showMe(){
   if($("mePop").hidden)return;
   const p=editing();
-  $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="noone lg">${ICON.person}</span>`;
+  $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="noone lg">${svg("M6 5.4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2.3 10.6c.5-1.9 1.9-2.9 3.7-2.9s3.2 1 3.7 2.9")}</span>`;
   if(document.activeElement!==$("meName"))$("meName").value=p?.name||"";
   $("meNoEmoji").hidden=!(p&&(p.emoji||p.photo));
   $("meRemove").hidden=!p;// nothing to remove until they've been made
