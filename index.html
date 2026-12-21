@@ -258,10 +258,11 @@ body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-7px)}
 body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
 /* Food focus: the dish count sits right after the big meal name */
 .mealfocus .L2>.row .head>.r{margin-left:0}
-/* an empty meal's Remove link sits at the right of its header, left of the chevron */
+/* an empty meal's Remove link sits at the right of its header, in place of the chevron */
 .flat .L2.nodish>.row{align-items:baseline}
 .flat .L2.nodish>.row .head{flex:0 1 auto;padding-right:0}
-.skipmeal{flex:none;margin:0 46px 0 auto;padding:4px 0;border:0;background:none;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
+.flat .L2.nodish>.row::after{display:none}
+.skipmeal{flex:none;margin:0 16px 0 auto;padding:4px 0;border:0;background:none;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
 @media(hover:hover){.skipmeal:hover{color:var(--ink)}}
 /* a removed meal is just a small "Add lunch" link, styled like the Remove meal link that hid it */
 .flat .L2.mealoff{border:0;background:none;border-radius:0;margin-top:6px}
@@ -358,7 +359,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:5px 0;color:var(--ink);cursor:text;border-radius:6px}
 .nameedit{flex:1;font-size:16px;font-weight:500;min-height:36px;margin:0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
 .dish .link{flex:none;margin-right:-8px;font-size:12px;min-height:32px}
-.adddish{display:flex;gap:8px;padding:10px 0 4px}
+.adddish{display:flex;gap:4px;padding:10px 0 4px}
 .addwrap.collapsed .adddish,.addwrap:not(.collapsed) .morefood{display:none}
 .dish+.addwrap.collapsed{border-top:1px solid var(--line);padding-top:8px}
 .morefood{display:flex;align-items:center;gap:8px;width:max-content;min-height:44px;margin:-4px auto 2px;font-size:12px}
