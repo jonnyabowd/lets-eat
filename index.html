@@ -87,7 +87,7 @@ header input.title:focus{border-color:var(--acc)}
 .swap.off{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .154s ease .084s,visibility 0s .238s}
 .swap.off>div{opacity:0;transition:opacity .084s ease}
 .noanim .swap,.noanim .swap>div{transition:none!important}
-.intro{margin:4px 0 14px;color:var(--mute);font-size:16px;max-width:40em}
+.intro{margin:4px 0 14px;color:var(--mute);font-size:20px;line-height:1.4;max-width:40em}
 #zoomWrap>div{margin:0 -3px}
 #zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
@@ -301,7 +301,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 </header>
 <main class="wrap">
   <div class="bar">
-    <div class="swap" id="intro"><div><p class="intro">Enter the start and end date for your trip. Each day will have space for breakfast, lunch, and dinner. Enter what you want to eat.</p></div></div>
+    <div class="swap" id="intro"><div><p class="intro">Enter the start and end date for your trip. Each day will have space for breakfast, lunch, and dinner.</p></div></div>
     <div class="range"><input type="date" id="start" aria-label="Start date"><span class="to">to</span><input type="date" id="end" aria-label="End date"></div>
     <div class="swap" id="zoomWrap"><div><div class="zoom"><div class="seg" id="zoom" role="group" aria-label="Show">
       <button data-z="1">View days</button><button data-z="3">View food</button>
@@ -585,7 +585,7 @@ $("zoom").onclick=e=>{
   document.querySelectorAll("#tree .node").forEach(n=>setOpen(n,isOpen(n.dataset.id,+n.dataset.lvl,n.dataset.extra)));
 };
 // Saving the name must not redraw the timeline: leaving the field by tapping a button would lose that tap
-$("title").onchange=()=>{plan.title=$("title").value.trim();renderTotals();commit(true)};
+$("title").onchange=()=>{plan.title=$("title").value.trim();if(plan.title)cycleStop();renderTotals();commit(true)};
 
 // --- Emoji picker: tap the title's emoji to choose another; the plate is the default
 function emojiOpen(on){
@@ -639,10 +639,10 @@ function showTheme(){
 }
 function setHue(h,save){plan.hue=h===GREEN?undefined:h;showTheme();if(save)commit(true)}
 // Tapping the theme that's already chosen flips light and dark, for every theme
-$("swatches").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;
+$("swatches").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;cycleStop();
   if(b.getAttribute("aria-pressed")==="true"){plan.mode=plan.mode==="light"?undefined:"light";showTheme();commit(true)}
   else setHue(+b.dataset.hue,true)};
-$("hue").oninput=()=>setHue(+$("hue").value,false);
+$("hue").oninput=()=>{cycleStop();setHue(+$("hue").value,false)};
 $("hue").onchange=()=>setHue(+$("hue").value,true);
 
 // --- Title font: the title, focused headings and stat numbers share one display face.
@@ -662,7 +662,22 @@ function showFont(){
   if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
   $("fonts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===f[0]));
 }
-$("fonts").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;plan.font=b.dataset.font===FONTS[0][0]?undefined:b.dataset.font;showFont();commit(true)};
+// --- Showroom: until a new trip is named, the colour and title font switch to a random pairing every
+// second. Naming the trip (or picking a colour or font yourself) stops it on whatever is showing,
+// and that pairing is saved with the trip. Skipped with reduced motion turned on.
+let cycler=null;
+const pickOther=(list,cur)=>{const o=list.filter(x=>x!==cur);return o[Math.floor(Math.random()*o.length)]};
+function cycleStart(){
+  if(cycler||planId||plan.title||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  loadFonts(FONTS.map(f=>f[0]));
+  cycler=setInterval(()=>{
+    const h=pickOther(THEMES.map(t=>t[1]),hueNow()),f=pickOther(FONTS.map(t=>t[0]),plan.font||FONTS[0][0]);
+    plan.hue=h===GREEN?undefined:h;plan.font=f===FONTS[0][0]?undefined:f;
+    showTheme();showFont();
+  },1000);
+}
+function cycleStop(){clearInterval(cycler);cycler=null}
+$("fonts").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;cycleStop();plan.font=b.dataset.font===FONTS[0][0]?undefined:b.dataset.font;showFont();commit(true)};
 document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
@@ -764,6 +779,7 @@ const saved=load();
 if(saved)plan=saved;
 fillDays();
 render();
+cycleStart();
 requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove("noanim");fitEmpty()}));
 }
 </script>
