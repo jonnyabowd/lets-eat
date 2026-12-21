@@ -109,6 +109,8 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
   background:linear-gradient(90deg,hsl(0 38% 58%),hsl(60 38% 58%),hsl(120 38% 58%),hsl(180 38% 58%),hsl(240 38% 58%),hsl(300 38% 58%),hsl(360 38% 58%))}
 #hue::-webkit-slider-thumb,#meHue::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--acc);border:3px solid var(--ink);cursor:pointer}
 #hue::-moz-range-thumb,#meHue::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid var(--ink);cursor:pointer}
+#meHue::-webkit-slider-thumb{background:hsl(var(--th,152) 38% 58%)}
+#meHue::-moz-range-thumb{background:hsl(var(--th,152) 38% 58%)}
 header input.title{font-weight:500;background:transparent;border:0;border-bottom:1px dashed transparent;font-family:Rubik,system-ui,sans-serif;font-size:20px;line-height:1.3;color:var(--acc);width:100%;padding:2px 0;margin-top:4px}
 header input.title::placeholder{color:var(--acc);opacity:.6}
 @media(hover:hover){header input.title:hover{border-bottom-color:var(--line)}}
@@ -790,7 +792,9 @@ function showMe(){
   if(!$("meColors").children.length)$("meColors").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   let preset=false;
   $("meColors").querySelectorAll("button").forEach(b=>{const on=!!p&&+b.dataset.hue===+p.hue;preset||=on;b.setAttribute("aria-pressed",on)});
-  if(document.activeElement!==$("meHue"))$("meHue").value=p?+p.hue:hueNow();
+  const ah=p?+p.hue:hueNow();
+  if(document.activeElement!==$("meHue"))$("meHue").value=ah;
+  $("meHue").style.setProperty("--th",ah);// the knob shows the avatar's colour
   $("meHue").closest(".custom").classList.toggle("on",!!p&&!preset);
 }
 // The switcher opens over the dish's avatar, selected person first
@@ -847,7 +851,9 @@ $("picker").onclick=e=>{
 $("meName").oninput=()=>{ensureMe().name=$("meName").value.trim().slice(0,40);showMe()};
 $("meName").onchange=meSaved;
 $("meName").onkeydown=e=>{if(e.key==="Enter")$("meName").blur()};
-$("meColors").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;ensureMe().hue=+b.dataset.hue;meSaved()};
+$("meColors").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;
+  if(document.activeElement===$("meHue"))$("meHue").blur();// phones don't move focus to a tapped button, so let the slider follow
+  ensureMe().hue=+b.dataset.hue;meSaved()};
 $("meHue").oninput=()=>{ensureMe().hue=+$("meHue").value;showMe()};
 $("meHue").onchange=meSaved;
 function setAvEmoji(em){
