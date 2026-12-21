@@ -707,7 +707,7 @@ window.letsEat={
   planId,status:t=>status(t,true),dbReady,
   connect(fn){saver=fn},
   remote(p){
-    if(!p||!Array.isArray(p.days))return;
+    if(!p||!Array.isArray(p.days)||pending)return;// our own save is on its way; the next check picks up the rest
     plan=p;fillDays();save();render(true);status("");
   },
   // a link to a trip that doesn't exist: say so and fall back to a fresh draft
@@ -770,8 +770,13 @@ if(cfg&&cfg.url&&cfg.anonKey&&app){
       const ch=sb.channel("trip:"+id,{config:{broadcast:{self:false}}});
       const pull=()=>call("get_plan",{p_id:id}).then(p=>{if(p)app.remote(p)}).catch(()=>{});
       app.connect(plan=>call("save_plan",{p_id:id,p_plan:plan}).then(ok=>{if(!ok)throw new Error("gone");ch.send({type:"broadcast",event:"saved",payload:{}})}));
+      // If the live channel can't connect, check for others' changes every 15 seconds instead
+      let poll=null;
       ch.on("broadcast",{event:"saved"},pull)
-        .subscribe(st=>{if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")app.status("Live updates paused. Reload to see others' changes.")});
+        .subscribe(st=>{
+          if(st==="SUBSCRIBED"){clearInterval(poll);poll=null}
+          else if(!poll)poll=setInterval(()=>{if(!document.hidden)pull()},15000);
+        });
       // catch up after the phone wakes or the tab comes back
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
       if(first)app.remote(first);
