@@ -117,7 +117,8 @@ header input.title:focus{border-color:var(--acc)}
 .sum .done{color:var(--ink)}
 .sum .m{display:flex;align-items:center;gap:8px;margin-top:6px}
 .sum .m:first-child{margin-top:12px}
-/* each meal gets a small circle like the timeline's +/−: a check once it has dishes, a ? until then */
+.L1>.row .sum{margin-bottom:-10px}
+/* each meal gets a small circle like the timeline's +/−: a check once it has dishes, empty until then */
 .sum .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center}
 .sum .dot .ic{width:10px;height:10px}
 .sum .done .dot{color:var(--ink)}
@@ -356,7 +357,7 @@ const onMeals=day=>day.meals.filter(m=>!m.off);
 const dayDone=day=>{const ms=onMeals(day);return ms.length>0&&ms.every(m=>m.dishes.length)};
 // Icons are drawn, not typed, so every device shows the same shapes.
 const svg=d=>`<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const ICON={minus:svg("M2.5 6h7"),plus:svg("M6 2.5v7M2.5 6h7"),check:svg("M2.3 6.4l2.5 2.5 4.9-5.3"),ask:svg("M4.2 4.3a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3v.2M6 9.6v.05")};
+const ICON={minus:svg("M2.5 6h7"),plus:svg("M6 2.5v7M2.5 6h7"),check:svg("M2.3 6.4l2.5 2.5 4.9-5.3")};
 const glyph=(op,done)=>op?ICON.minus:done?ICON.check:ICON.plus;
 function node(id,lvl,head,kids,o={}){
   const op=isOpen(id,lvl,o.extra);
@@ -394,7 +395,7 @@ function shopping(meal){
 const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
 const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet");
 // One meal per line: "✓ Breakfast" when it has dishes, "Lunch?" when it doesn't
-const daySum=day=>onMeals(day).length?onMeals(day).map(m=>`<span class="m${m.dishes.length?" done":""}"><i class="dot">${m.dishes.length?ICON.check:ICON.ask}</i>${esc(m.type)}</span>`).join(""):"No meals planned";
+const daySum=day=>onMeals(day).length?onMeals(day).map(m=>`<span class="m${m.dishes.length?" done":""}"><i class="dot">${m.dishes.length?ICON.check:""}</i>${esc(m.type)}</span>`).join(""):"No meals planned";
 
 // An empty meal offers "Remove meal" where its dish count would be; a removed meal shrinks to "Add <meal>"
 const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" aria-label="Remove ${esc(meal.type.toLowerCase())}">Remove</button>`;
