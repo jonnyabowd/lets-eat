@@ -43,7 +43,11 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .av.lg{width:56px;height:56px;font-size:24px}
 /* your avatar sits at the right of the title row; an outline person until you set one up */
 header .me{position:absolute;right:0;top:0;height:48px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--mute)}
-header .me .noone{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+header .me .stack{display:flex;align-items:center}
+header .me .stack>*{box-shadow:0 0 0 2px var(--band)}
+header .me .stack>*+*{margin-left:-8px}
+header .me .more{background:var(--card);color:var(--mute);font-size:12px}
+header .me .noone{flex:none;box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
 header .me .noone .ic{width:16px;height:16px}
 @media(hover:hover){header .me:hover .noone{border-color:var(--mute)}}
 .mepop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;width:min(320px,calc(100vw - 28px));display:flex;flex-direction:column;gap:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
@@ -737,8 +741,10 @@ document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closes
 // Your edits update the plan straight away, so your avatar shows next to the dishes you add.
 function showMe(){
   const p=me();
-  $("meBtn").innerHTML=p?avatar(p,"md"):`<span class="noone">${ICON.person}</span>`;
-  $("meBtn").setAttribute("aria-label",p?`You: ${p.name||"no name yet"}. Change your avatar`:"Set up your avatar");
+  // everyone on the trip, overlapped; the empty circle on the end is how you add yourself
+  const all=plan.people||[],shown=all.slice(0,5),more=all.length-shown.length;
+  $("meBtn").innerHTML=`<span class="stack">${shown.map(o=>avatar(o,"md")).join("")}${more>0?`<span class="av md more">+${more}</span>`:""}${p?"":`<span class="noone">${ICON.person}</span>`}</span>`;
+  $("meBtn").setAttribute("aria-label",(all.length?`On this trip: ${all.map(o=>o.name||"no name").join(", ")}. `:"")+(p?"Change your avatar":"Add yourself"));
   if($("mePop").hidden)return;
   $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="av lg" style="--ah:${hueNow()}">${ICON.person}</span>`;
   if(document.activeElement!==$("meName"))$("meName").value=p?.name||"";
@@ -787,7 +793,8 @@ $("mePeople").onclick=e=>{
   meId=b.dataset.who||null;try{meId?localStorage.setItem(meKey(),meId):localStorage.removeItem(meKey())}catch(_){}
   showMe();if(!meId)$("meName").focus();
 };
-document.addEventListener("click",e=>{if(!$("mePop").hidden&&!e.target.closest("#mePop,#meBtn"))meOpen(false)});
+// (a tap on something the panel just redrew has no parent any more; that's still inside)
+document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#meBtn"))meOpen(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mePop").hidden){meOpen(false);$("meBtn").focus()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
