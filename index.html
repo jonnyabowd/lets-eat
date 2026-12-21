@@ -448,7 +448,7 @@ function renderTotals(){
   $("totals").hidden=!days.length;
   $("tripName").textContent=plan.title||"";
   $("share").hidden=!planId;
-  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+onMeals(d).length,0),"meal"],[all.length,"dish","dishes"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
+  $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+onMeals(d).length,0),"meal"],[all.length,"item"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
 }
 
 // Update one meal's and its day's headers and the page totals, leaving the rest of the timeline alone
