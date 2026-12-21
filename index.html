@@ -115,7 +115,12 @@ header input.title:focus{border-color:var(--acc)}
 .fetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .fetti span{position:absolute;top:0;line-height:1;margin-left:-.5em}
 .sum .done{color:var(--ink)}
-.sum .m{display:block}
+.sum .m{display:flex;align-items:center;gap:8px;margin-top:6px}
+.sum .m:first-child{margin-top:12px}
+/* each meal gets a small circle like the timeline's +/−: a check once it has dishes, a ? until then */
+.sum .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center}
+.sum .dot .ic{width:10px;height:10px}
+.sum .done .dot{color:var(--ink)}
 /* tree */
 #tree{padding:8px 0 24px}
 .node{position:relative}
@@ -252,7 +257,6 @@ ol.steps li,ul.eq li{margin:3px 0}
 /* a finished day: white check, half again as big as the plus/minus */
 .flat .L1[data-done].closed>.row .tog,.flat .L1[data-done].closed>.row .tog:hover{color:var(--ink)}
 .flat .L1[data-done].closed>.row .tog .ic{width:67.5%;height:67.5%}
-.sum .done .ic{width:.8em;height:.8em;margin-right:.3em;vertical-align:-.05em}
 .dish .n{flex:1;text-align:left;font-weight:500;font-size:16px;background:none;border:0;padding:5px 0;color:var(--ink);cursor:text;border-radius:6px}
 .nameedit{flex:1;font-size:16px;font-weight:500;min-height:36px;margin:0;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:transparent;color:var(--ink);outline:0}
 .dish .link{flex:none;margin-right:-8px;font-size:12px;min-height:32px}
@@ -352,7 +356,7 @@ const onMeals=day=>day.meals.filter(m=>!m.off);
 const dayDone=day=>{const ms=onMeals(day);return ms.length>0&&ms.every(m=>m.dishes.length)};
 // Icons are drawn, not typed, so every device shows the same shapes.
 const svg=d=>`<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const ICON={minus:svg("M2.5 6h7"),plus:svg("M6 2.5v7M2.5 6h7"),check:svg("M2.3 6.4l2.5 2.5 4.9-5.3")};
+const ICON={minus:svg("M2.5 6h7"),plus:svg("M6 2.5v7M2.5 6h7"),check:svg("M2.3 6.4l2.5 2.5 4.9-5.3"),ask:svg("M4.2 4.3a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3v.2M6 9.6v.05")};
 const glyph=(op,done)=>op?ICON.minus:done?ICON.check:ICON.plus;
 function node(id,lvl,head,kids,o={}){
   const op=isOpen(id,lvl,o.extra);
@@ -390,7 +394,7 @@ function shopping(meal){
 const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
 const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet");
 // One meal per line: "✓ Breakfast" when it has dishes, "Lunch?" when it doesn't
-const daySum=day=>onMeals(day).length?onMeals(day).map(m=>(m.dishes.length?`<span class="m done">${ICON.check}${esc(m.type)}</span>`:`<span class="m">${esc(m.type+"?")}</span>`)).join(""):"No meals planned";
+const daySum=day=>onMeals(day).length?onMeals(day).map(m=>`<span class="m${m.dishes.length?" done":""}"><i class="dot">${m.dishes.length?ICON.check:ICON.ask}</i>${esc(m.type)}</span>`).join(""):"No meals planned";
 
 // An empty meal offers "Remove meal" where its dish count would be; a removed meal shrinks to "Add <meal>"
 const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" aria-label="Remove ${esc(meal.type.toLowerCase())}">Remove</button>`;
