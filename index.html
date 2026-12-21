@@ -453,7 +453,7 @@ function dishNode(day,meal,x){
   // A dish is just a name for now; only dishes that already carry details can expand
   if(!ing.length&&!st.length&&!eq.length&&!x.desc&&!x.by&&!x.servings&&!x.prep)
     {const who=person(x.who);
-    return`<div class="dish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}"><button class="who" type="button" data-act="pickwho" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}" aria-haspopup="true" aria-label="${who?`From ${esc(who.name||"someone")}. Change who`:"Who's this from?"}">${who?avatar(who):`<span class="noone sm">${ICON.person}</span>`}</button><button class="n" type="button" data-act="editname" aria-label="Edit ${esc(x.name)}">${esc(x.name)}</button>${del}</div>`;}
+    return`<div class="dish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}"><button class="who" type="button" data-act="pickwho" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}" aria-haspopup="true" aria-label="${who?`From ${esc(who.name||"someone")}. Change who`:"Who's this from?"}">${who?avatar(who):`<span class="noone sm">${ICON.plus}</span>`}</button><button class="n" type="button" data-act="editname" aria-label="Edit ${esc(x.name)}">${esc(x.name)}</button>${del}</div>`;}
   const kids=`
     ${(x.servings||x.prep||x.by)?`<div class="meta">${x.by?`<span>Cook <b>${esc(x.by)}</b></span>`:""}${x.servings?`<span>Serves <b>${esc(x.servings)}</b></span>`:""}${x.prep?`<span>Time <b>${esc(x.prep)}</b></span>`:""}</div>`:""}
     ${ing.length?`<ul class="ing">${ing.map(([q,i])=>`<li><span class="q" title="${esc(q)}">${esc(q)}</span><span>${esc(i)}</span></li>`).join("")}</ul>`:""}
