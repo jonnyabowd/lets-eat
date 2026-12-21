@@ -115,6 +115,7 @@ header input.title:focus{border-color:var(--acc)}
 .fetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .fetti span{position:absolute;top:0;line-height:1;margin-left:-.5em}
 .sum .done{color:var(--ink)}
+.sum .m{display:block}
 /* tree */
 #tree{padding:8px 0 24px}
 .node{position:relative}
@@ -388,7 +389,8 @@ function shopping(meal){
 
 const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
 const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet");
-const daySum=day=>onMeals(day).length?onMeals(day).map(m=>(m.dishes.length?`<span class="done">${ICON.check}${esc(m.type)}</span>`:esc(m.type+"?"))).join("&ensp;"):"No meals planned";
+// One meal per line: "✓ Breakfast" when it has dishes, "Lunch?" when it doesn't
+const daySum=day=>onMeals(day).length?onMeals(day).map(m=>(m.dishes.length?`<span class="m done">${ICON.check}${esc(m.type)}</span>`:`<span class="m">${esc(m.type+"?")}</span>`)).join(""):"No meals planned";
 
 // An empty meal offers "Remove meal" where its dish count would be; a removed meal shrinks to "Add <meal>"
 const skipBtn=(day,meal)=>`<button class="skipmeal" type="button" data-act="skipmeal" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" aria-label="Remove ${esc(meal.type.toLowerCase())}">Remove</button>`;
