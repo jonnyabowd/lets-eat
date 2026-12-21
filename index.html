@@ -1107,7 +1107,7 @@ shareLabel("Share trip");
 $("share").onclick=async()=>{
   // letsplan.link/t/<id> opens the trip too, and shows a preview of it when the link is pasted somewhere
   const url=planId?"https://letsplan.link/t/"+planId:location.href,title=plan.title||"Let's Eat";
-  if(navigator.share){try{await navigator.share({title,text:`What should we eat? Add dishes for ${title}.`,url});return}catch(e){if(e.name==="AbortError")return}}
+  if(navigator.share){try{await navigator.share({url})/* just the link: its preview shows the trip */;return}catch(e){if(e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(url);shareLabel("Link copied");setTimeout(()=>shareLabel("Share trip"),2000)}
   catch(_){prompt("Copy this link to share the trip:",url)}
 };

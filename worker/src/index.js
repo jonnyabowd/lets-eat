@@ -66,9 +66,9 @@ async function tripPage(url, id) {
   const desc = [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ")
     + (s.dates ? ". " : "") + "What should we eat? Add what you're bringing.";
   // the version makes apps fetch a new image once the totals change
-  const v = [s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
+  const v = ["3", s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
   const img = `${url.origin}/og/${id}.png?v=${await hash(v)}`;
-  const set = { "og:title": title, "og:description": desc, "og:image": img, "og:image:alt": title, "description": desc };
+  const set = { "og:title": "What should we eat?", "og:description": desc, "og:image": img, "og:image:alt": title, "description": desc };
   const meta = { element(el) { const k = el.getAttribute("property") || el.getAttribute("name"); if (k in set) el.setAttribute("content", set[k]); } };
   return new HTMLRewriter()
     .on("head", { element(el) { el.prepend('<base href="/">', { html: true }); el.append(`<meta property="og:url" content="${esc(url.origin + url.pathname)}">`, { html: true }); } })
@@ -94,17 +94,21 @@ async function tripImage(req, ctx, id) {
   const emoji = str(p.emoji) || "🍽️";
   const c = l => `hsl(${h}, 38%, ${l}%)`;
   const title = s.title || "Let's Eat";
-  const tsize = Math.round((title.length > 28 ? 84 : title.length > 18 ? 104 : 124) * dz);
+  const tsize = Math.round((title.length > 28 ? 76 : title.length > 18 ? 92 : 112) * dz);// a little smaller, to make room for the emoji
   const stat = (n, w) => `<div style="display:flex;flex-direction:column;flex:1;padding:22px 28px;background:${c(12)};border:2px solid ${c(19)};border-radius:20px">
       <div style="display:flex;font-family:'Disp';font-size:${Math.round(88 * dz)}px;line-height:1;color:${c(93)}">${n}</div>
       <div style="display:flex;margin-top:8px;font-size:30px;color:${c(64)}">${n === 1 ? w : w + "s"}</div></div>`;
-  const html = `<div style="display:flex;flex-direction:column;width:1200px;height:630px;padding:56px 72px 64px;background:${c(7)};color:${c(93)};font-family:'Rubik'">
-    <div style="display:flex;align-items:center;font-family:'Disp';font-size:${Math.round(44 * dz)}px;color:${c(58)}"><span style="margin-right:14px">${esc(emoji)}</span>Let's Eat</div>
-    <div style="display:flex;margin-top:26px;font-family:'Disp';font-size:${tsize}px;line-height:1.08">${esc(title)}</div>
-    ${s.dates ? `<div style="display:flex;margin-top:14px;font-size:40px;color:${c(64)}">${esc(s.dates)}</div>` : ""}
-    <div style="display:flex;margin-top:auto">${stat(s.days, "day")}<div style="display:flex;width:20px"></div>${stat(s.meals, "meal")}<div style="display:flex;width:20px"></div>${stat(s.items, "item")}</div>
+  const html = `<div style="display:flex;flex-direction:column;width:1200px;height:630px;padding:64px 72px 64px;background:${c(7)};color:${c(93)};font-family:'Rubik'">
+    <div style="display:flex;flex:1;align-items:center;padding-bottom:40px">
+      <div style="display:flex;flex:none;font-size:150px;line-height:1;margin-right:40px">${esc(emoji)}</div>
+      <div style="display:flex;flex-direction:column;flex:1">
+        <div style="display:flex;font-family:'Disp';font-size:${tsize}px;line-height:1.08">${esc(title)}</div>
+        ${s.dates ? `<div style="display:flex;margin-top:12px;font-size:40px;color:${c(64)}">${esc(s.dates)}</div>` : ""}
+      </div>
+    </div>
+    <div style="display:flex">${stat(s.days, "day")}<div style="display:flex;width:20px"></div>${stat(s.meals, "meal")}<div style="display:flex;width:20px"></div>${stat(s.items, "item")}</div>
   </div>`;
-  const text = "Let's Eat0123456789" + title + s.dates;
+  const text = "0123456789" + title + s.dates;
   const [disp, rubik] = await Promise.all([
     loadGoogleFont({ family: font, text }),
     loadGoogleFont({ family: "Rubik", weight: 500, text: text + "daysmealsitems to" }),
