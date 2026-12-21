@@ -63,6 +63,8 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 @keyframes pickin{from{opacity:0;transform:scale(.92)}}
 @media(prefers-reduced-motion:reduce){.picker{animation:none}}
 .dish .who{flex:none;display:grid;padding:0;border:0;background:none;border-radius:50%}
+.popsave{padding:12px 10px;border-top:1px solid var(--line)}
+.popsave button{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--bg);font-size:16px;font-weight:500}
 .emojis.mepop{position:fixed;z-index:30}
 .mehead{display:flex;align-items:center;gap:12px;padding:10px}
 .mepop input:not([type=file]){flex:1;min-width:0;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
@@ -330,6 +332,7 @@ ol.steps li,ul.eq li{margin:3px 0}
           <div class="themes"><div class="swatches" id="swatches" role="group" aria-label="Theme colour"></div>
             <label class="custom"><span>Custom</span><input type="range" id="hue" min="0" max="359" step="1" aria-label="Custom theme colour"></label></div>
           <div class="fonts" id="fonts" role="group" aria-label="Title font"></div>
+          <div class="popsave"><button type="button" id="emojiSave">Save</button></div>
         </div>
       </div>
       <input class="title" id="title" aria-label="Trip name" placeholder="Enter trip name" enterkeyhint="done">
@@ -343,6 +346,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   <div class="any"><input id="meEmojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji for the avatar" enterkeyhint="done"><button class="link" id="meNoEmoji" type="button">Use letter</button></div>
   <div class="themes"><div class="swatches" id="meColors" role="group" aria-label="Avatar colour"></div></div>
   <div class="meother"><label><span>Letter</span><input id="meLetter" maxlength="2" autocomplete="off" aria-label="Avatar letter"></label><input type="file" id="meFile" accept="image/*" hidden><label class="btn" for="meFile">Upload photo</label></div>
+  <div class="popsave"><button type="button" id="meSave">Save</button></div>
 </div>
 <main class="wrap">
   <div class="bar">
@@ -697,6 +701,8 @@ function emojiField(inp,g,pick){
 }
 emojiField($("emojiAny"),$("emojiGrid"),setEmoji);
 $("emojiReset").onclick=()=>setEmoji(PLATE);
+// Changes save as they're made; Save just closes the panel
+$("emojiSave").onclick=()=>{emojiOpen(false);$("emojiBtn").focus()};
 
 // --- Theme: the whole palette is one hue at fixed lightness steps, so a theme is just a hue.
 // The colour, light/dark mode and title font are each person's own: this browser keeps them per trip,
@@ -843,6 +849,7 @@ function setAvEmoji(em){
 }
 $("meGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setAvEmoji(b.dataset.emoji)};
 emojiField($("meEmojiAny"),$("meGrid"),setAvEmoji);
+$("meSave").onclick=()=>{document.activeElement?.blur?.();meClose()?.focus()};
 $("meNoEmoji").onclick=()=>{const p=editing();if(p){delete p.photo;delete p.emoji;meSaved()}};
 $("meFile").onchange=async()=>{
   const f=$("meFile").files[0];$("meFile").value="";if(!f)return;
