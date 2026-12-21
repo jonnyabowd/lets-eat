@@ -538,7 +538,7 @@ function shopping(meal){
   return[...map.values()].sort((a,b)=>a.i.localeCompare(b.i));
 }
 
-const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"dish","dishes")}</span>`:""}`;
+const mealHead=meal=>`<h3>${esc(meal.type)}</h3>${meal.dishes.length?`<span class="r">${plural(meal.dishes.length,"item")}</span>`:""}`;
 const mealSum=meal=>esc(meal.dishes.map(x=>x.name).join(", ")||"Nothing planned yet");
 // One meal per line: "✓ Breakfast" when it has dishes, "Lunch?" when it doesn't
 const daySum=day=>onMeals(day).length?onMeals(day).map(m=>`<span class="m${m.dishes.length?" done":""}"><i class="dot">${m.dishes.length?ICON.check:""}</i>${esc(m.type)}</span>`).join(""):"No meals planned";
