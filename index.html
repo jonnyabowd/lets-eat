@@ -88,7 +88,7 @@ header input.title:focus{border-color:var(--acc)}
 .swap.off{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .154s ease .084s,visibility 0s .238s}
 .swap.off>div{opacity:0;transition:opacity .084s ease}
 .noanim .swap,.noanim .swap>div{transition:none!important}
-.intro{margin:4px 0 14px;color:var(--mute);font-size:20px;line-height:1.4;max-width:40em}
+.intro{margin:4px 0 14px;padding-left:13px;color:var(--mute);font-size:20px;line-height:1.4;max-width:40em}
 #zoomWrap>div{margin:0 -3px}
 #zoomWrap .zoom{padding:12px 3px 3px}
 .zoom{display:flex;flex-direction:column;gap:2px}
@@ -701,7 +701,10 @@ function setRange(which){
   // keep start <= end: moving one past the other drags the other along
   if(a>b){if(which==="start")b=a;else a=b}
   const cap=parseDay(a);cap.setDate(cap.getDate()+MAXDAYS-1);if(parseDay(b)>cap)b=localISO(cap);
-  plan.start=a;plan.end=b;fillDays();commit();
+  plan.start=a;plan.end=b;fillDays();
+  // Easter egg: dates before a name? Then the trip is a mystery for now
+  if(!plan.title){plan.title="Where Are We Going?";cycleStop()}
+  commit();
 }
 $("start").onchange=()=>setRange("start");$("end").onchange=()=>setRange("end");
 
