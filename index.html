@@ -74,9 +74,7 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .mepop input:not([type=file]){flex:1;min-width:0;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .mepop input:focus{border-color:var(--acc);outline:0}
 #meGrid{border-top:1px solid var(--line)}
-.meother{display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
-.meother label:not(.btn){flex:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:var(--mute)}
-.meother label input{flex:none!important;width:64px;text-align:center}
+.meother{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
 .meother .btn{display:inline-grid;place-items:center;color:var(--ink);cursor:pointer}
 .mepop .link[hidden]{display:none}
 #meColors button{background:hsl(var(--sh) var(--s) 58%) padding-box}
@@ -349,7 +347,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   <div id="meGrid"></div>
   <div class="any"><input id="meEmojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji for the avatar" enterkeyhint="done"><button class="link" id="meNoEmoji" type="button">Use letter</button></div>
   <div class="themes"><div class="swatches" id="meColors" role="group" aria-label="Avatar colour"></div></div>
-  <div class="meother"><label><span>Letter</span><input id="meLetter" maxlength="2" autocomplete="off" aria-label="Avatar letter"></label><input type="file" id="meFile" accept="image/*" hidden><label class="btn" for="meFile">Upload photo</label></div>
+  <div class="meother"><input type="file" id="meFile" accept="image/*" hidden><label class="btn" for="meFile">Upload photo</label></div>
   <div class="popsave"><button type="button" id="meSave">Save</button></div>
 </div>
 <main class="wrap">
@@ -439,7 +437,7 @@ let meId=null;try{meId=localStorage.getItem(meKey())}catch(_){}
 const person=id=>id&&(plan.people||[]).find(p=>p.id===id);
 const me=()=>person(meId);
 const PHOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/;
-const letterOf=p=>Array.from((p.letter||p.name||"").trim()).slice(0,p.letter?2:1).join("").toUpperCase()||"?";
+const letterOf=p=>(Array.from((p.name||"").trim())[0]||"?").toUpperCase();// the first letter of their name
 function avatar(p,cls=""){
   const nm=esc(p.name||"Someone");
   if(p.photo&&PHOTO_OK.test(p.photo))return`<img class="av ${cls}" src="${p.photo}" alt="" title="${nm}">`;
@@ -785,8 +783,6 @@ function showMe(){
   const p=editing();
   $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="noone lg">${ICON.person}</span>`;
   if(document.activeElement!==$("meName"))$("meName").value=p?.name||"";
-  if(document.activeElement!==$("meLetter"))$("meLetter").value=p?.letter||"";
-  $("meLetter").placeholder=p?letterOf({name:p.name}):"A";
   $("meNoEmoji").hidden=!(p&&(p.emoji||p.photo));
   $("meGrid").querySelectorAll("[data-emoji]").forEach(b=>b.setAttribute("aria-pressed",!!p&&!p.photo&&b.dataset.emoji===p.emoji));
   if(!$("meColors").children.length)$("meColors").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
@@ -846,8 +842,6 @@ $("picker").onclick=e=>{
 $("meName").oninput=()=>{ensureMe().name=$("meName").value.trim().slice(0,40);showMe()};
 $("meName").onchange=meSaved;
 $("meName").onkeydown=e=>{if(e.key==="Enter")$("meName").blur()};
-$("meLetter").oninput=()=>{const p=ensureMe();p.letter=$("meLetter").value.trim();delete p.emoji;delete p.photo;showMe()};
-$("meLetter").onchange=meSaved;
 $("meColors").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;ensureMe().hue=+b.dataset.hue;meSaved()};
 function setAvEmoji(em){
   const p=ensureMe();p.emoji=em;delete p.photo;
