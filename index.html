@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" id="themeColor" content="hsl(152 38% 11%)">
 <title>Let's Eat</title>
 <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🍽️%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
@@ -20,7 +21,10 @@
 :root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+/* the page root takes the header's colour, so the strip behind the phone's status bar (and any
+   overscroll above the header) matches it, while the bottom edge keeps the page colour; the body keeps the darker page colour */
+html{background:linear-gradient(var(--band) 50%,var(--bg) 50%)}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -626,6 +630,7 @@ const hueNow=()=>Number.isFinite(plan.hue)?plan.hue:GREEN;
 function showTheme(){
   const h=hueNow(),light=plan.mode==="light";document.documentElement.style.setProperty("--h",h);
   document.documentElement.classList.toggle("light",light);
+  $("themeColor").content=`hsl(${h} 38% ${light?89:11}%)`;// browser bars match the header
   if(!$("swatches").children.length)$("swatches").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   let preset=false;
   $("swatches").querySelectorAll("button").forEach(b=>{const on=+b.dataset.hue===h;preset||=on;b.setAttribute("aria-pressed",on)});
