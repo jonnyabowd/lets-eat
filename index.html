@@ -153,11 +153,10 @@ body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-7px)}
 body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
 /* Food focus: the dish count sits right after the big meal name */
 .mealfocus .L2>.row .head>.r{margin-left:0}
-/* Remove meal sits where the dish count goes: right-aligned in Show days, beside the name in Show food */
+/* an empty meal's Remove link sits at the right of its header, left of the chevron */
 .flat .L2.nodish>.row{align-items:baseline}
 .flat .L2.nodish>.row .head{flex:0 1 auto;padding-right:0}
 .skipmeal{flex:none;margin:0 46px 0 auto;padding:4px 0;border:0;background:none;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
-.mealfocus .skipmeal{margin-left:4px}
 @media(hover:hover){.skipmeal:hover{color:var(--ink)}}
 /* a removed meal is just a small "Add lunch" link, styled like the Remove meal link that hid it */
 .flat .L2.mealoff{border:0;background:none;border-radius:0;margin-top:6px}
