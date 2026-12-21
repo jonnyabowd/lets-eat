@@ -32,8 +32,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,14px)}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
-header h1{font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:400;letter-spacing:0}
-header .plate{position:relative;top:-.1em;font:inherit;font-size:.75em;letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
+/* fixed line height, so switching title fonts never moves the page */
+header h1{height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:400;letter-spacing:0}
+header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / var(--dz));letter-spacing:0;margin:0 .05em 0 -.12em;padding:0 .12em;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15;vertical-align:baseline}
 @media(hover:hover){header .plate:hover{background:var(--hov)}}
 .titlewrap{position:relative}
 /* emoji picker: a small panel under the title */
@@ -276,7 +277,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost .gm{visibility:hidden}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
 @media(prefers-reduced-motion:reduce){.flat .L2>.row::after,.L1>.row h2,.L2>.row h3{transition:none}}
-@media(min-width:601px){header h1{font-size:calc(64px*var(--dz))}header input.title{font-size:24px}}
+@media(min-width:601px){header h1{font-size:calc(64px*var(--dz));height:70px;line-height:70px}header input.title{font-size:24px}}
 @media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:calc(32px*var(--dz))}.L2>.row h3{font-size:16px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:calc(32px*var(--dz))}.L1>.row .head>.r{font-size:calc(20px*var(--dz))}.mealfocus .L1>.row .head>.r{font-size:20px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.kids>.in>:not(.thread),.closed>.kids>.in>:not(.thread){transition:none}}
 </style>
@@ -663,7 +664,7 @@ function showFont(){
   $("fonts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===f[0]));
 }
 // --- Showroom: until a new trip is named, the colour and title font switch to a random pairing every
-// second. Naming the trip (or picking a colour or font yourself) stops it on whatever is showing,
+// two seconds. Naming the trip (or picking a colour or font yourself) stops it on whatever is showing,
 // and that pairing is saved with the trip. Skipped with reduced motion turned on.
 let cycler=null;
 const pickOther=(list,cur)=>{const o=list.filter(x=>x!==cur);return o[Math.floor(Math.random()*o.length)]};
@@ -674,7 +675,7 @@ function cycleStart(){
     const h=pickOther(THEMES.map(t=>t[1]),hueNow()),f=pickOther(FONTS.map(t=>t[0]),plan.font||FONTS[0][0]);
     plan.hue=h===GREEN?undefined:h;plan.font=f===FONTS[0][0]?undefined:f;
     showTheme();showFont();
-  },1000);
+  },2000);
 }
 function cycleStop(){clearInterval(cycler);cycler=null}
 $("fonts").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;cycleStop();plan.font=b.dataset.font===FONTS[0][0]?undefined:b.dataset.font;showFont();commit(true)};
