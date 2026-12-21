@@ -456,7 +456,13 @@ const mealColor=t=>(MEALS.find(x=>x[0]===t)||MEALS[2])[1];
 const plural=(n,w,p)=>n+" "+(n===1?w:(p||w+"s"));
 // A trip's link is a long random id made when the trip starts (…/#k3v9…); it never changes.
 // With no id the page is an unsaved draft.
-let planId=location.hash.slice(1).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,60);
+// On letsplan.link a trip's address is /t/<id>, the same link Share trip hands out, so a link copied
+// from the address bar shows the trip's preview too. Elsewhere (and in older links) it's #<id>.
+const ONSITE=location.hostname==="letsplan.link";
+const tripPath=id=>ONSITE?(id?"/t/"+id:"/")+location.search:location.pathname+location.search+(id?"#"+id:"");
+const pathId=location.pathname.match(/^\/t\/([a-z0-9]+)\/?$/);
+let planId=(pathId?pathId[1]:location.hash.slice(1)).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,60);
+if(ONSITE&&planId&&!pathId)history.replaceState(null,"",tripPath(planId));
 // 20 characters from a-z0-9: about 103 random bits, far too many to guess
 const newId=()=>{const a="abcdefghijklmnopqrstuvwxyz0123456789",b=crypto.getRandomValues(new Uint8Array(20));let t="";for(const x of b)t+=a[x%36];return t};
 
@@ -1068,7 +1074,7 @@ window.letsEat={
   // a link to a trip that doesn't exist: say so and fall back to a fresh draft
   notFound(){
     status("There's no trip at this link. Check you copied all of it, or start a new trip here.",true);
-    planId="";KEY="lets-eat-draft";saver=null;history.replaceState(null,"",location.pathname+location.search);
+    planId="";KEY="lets-eat-draft";saver=null;history.replaceState(null,"",tripPath(""));
   }
 };
 
@@ -1085,7 +1091,7 @@ async function start(){
     if(!ok)throw new Error("no id");
     const view0=view,me0=meId;planId=id;try{if(me0)localStorage.setItem(meKey(),me0)}catch(_){}saveLook();KEY="lets-eat-plan-v2:"+id;VKEY="lets-eat-view:"+id;view=view0;keepView();
     save();try{localStorage.removeItem("lets-eat-draft")}catch(_){}
-    history.replaceState(null,"",location.pathname+location.search+"#"+id);
+    history.replaceState(null,"",tripPath(id));
     api.open(id);renderTotals();
     push();// anything typed while it was being created
   }catch(_){status("Couldn't start the shared trip. It's saved in this browser; the next edit tries again.",true)}

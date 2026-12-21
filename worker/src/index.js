@@ -1,5 +1,5 @@
 // letsplan.link: share links with a preview made from the trip, and the app itself.
-//   /t/<id>      a page with the trip's preview tags, which sends people on to /#<id>
+//   /t/<id>      the app opened on that trip, carrying the trip's own preview tags
 //   /og/<id>.png the preview image: trip name, dates and the days, meals and items totals
 //   anything else is passed through to the app on GitHub Pages, so it still deploys from main
 import { ImageResponse, loadGoogleFont } from "workers-og";
@@ -56,34 +56,27 @@ const str = v => (typeof v === "string" ? v.trim().slice(0, 80) : "");
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// A trip's page is the app itself with the trip's own preview tags swapped in. No redirect: some
+// apps (iMessage among them) load the page like a browser and would follow one to the plain tags.
 async function tripPage(url, id) {
-  const p = await getPlan(id);
-  const app = url.origin + "/#" + id;
-  const s = p ? summary(p) : null;
-  const title = s?.title || "Let's Eat";
-  const desc = s ? [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ") + (s.dates ? ". " : "") + "What should we eat? Add what you're bringing."
-    : "Plan the food for your trip, together";
+  const [p, app] = await Promise.all([getPlan(id), fetch(ORIGIN + "/", { cf: { cacheTtl: 60 } })]);
+  if (!p) return new Response(app.body, { status: app.status, headers: page(app.headers) });// the app says the link's wrong
+  const s = summary(p);
+  const title = s.title || "Let's Eat";
+  const desc = [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ")
+    + (s.dates ? ". " : "") + "What should we eat? Add what you're bringing.";
   // the version makes apps fetch a new image once the totals change
-  const v = s ? [s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|") : "";
-  const img = s ? `${url.origin}/og/${id}.png?v=${await hash(v)}` : `${url.origin}/og.png`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<title>${esc(title)}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="${esc(desc)}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Let's Eat">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(url.origin + url.pathname)}">
-<meta property="og:image" content="${esc(img)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${esc(app)}">
-<script>location.replace(${JSON.stringify(app)})</script>
-</head><body style="background:#0b1a13;color:#e6f2ec;font-family:system-ui,sans-serif"><p><a style="color:inherit" href="${esc(app)}">Open ${esc(title)}</a></p></body></html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60" } });
+  const v = [s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
+  const img = `${url.origin}/og/${id}.png?v=${await hash(v)}`;
+  const set = { "og:title": title, "og:description": desc, "og:image": img, "og:image:alt": title, "description": desc };
+  const meta = { element(el) { const k = el.getAttribute("property") || el.getAttribute("name"); if (k in set) el.setAttribute("content", set[k]); } };
+  return new HTMLRewriter()
+    .on("head", { element(el) { el.prepend('<base href="/">', { html: true }); el.append(`<meta property="og:url" content="${esc(url.origin + url.pathname)}">`, { html: true }); } })
+    .on("title", { element(el) { el.setInnerContent(title); } })
+    .on("meta[property^='og:'], meta[name='description']", meta)
+    .transform(new Response(app.body, { status: 200, headers: page(app.headers) }));
 }
+const page = h => { const o = new Headers(h); o.set("Content-Type", "text/html; charset=utf-8"); o.set("Cache-Control", "public, max-age=60"); o.delete("Content-Length"); return o; };
 
 async function hash(s) {
   const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
