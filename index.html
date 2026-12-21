@@ -797,7 +797,7 @@ function openPicker(anchor,sel,target){
   const all=plan.people||[],cur=person(sel),order=cur?[cur,...all.filter(o=>o!==cur)]:all;
   const pk=$("picker");pickFor=target;
   pk.innerHTML=order.map(o=>`<button type="button" class="pp" data-who="${esc(o.id)}" aria-pressed="${o===cur}" aria-label="${esc(o.name||"No name")}${o===cur?" (selected; tap to edit)":""}" title="${esc(o.name||"")}">${avatar(o)}</button>`).join("")
-    +`<button type="button" class="pp" data-who="new" aria-label="Add someone"><span class="noone">${ICON.person}</span></button>`;
+    +`<button type="button" class="pp" data-who="new" aria-label="Add someone"><span class="noone">${ICON.plus}</span></button>`;
   pk.hidden=false;
   const a=anchor.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight,pad=8;
   pk.style.left=Math.max(pad,Math.min(a.left-7,innerWidth-w-pad))+"px";pk.style.top=Math.max(pad,a.top+a.height/2-h/2)+"px";
