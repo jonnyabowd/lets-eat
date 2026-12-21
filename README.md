@@ -26,7 +26,7 @@ It's one static file (`index.html`) with no build step. Open it in a browser to 
 
 When `config.js` holds a Supabase project, each trip gets its own link, and everyone with that link sees and edits the same plan live. When it's `null`, each browser keeps its own copy.
 
-- **Each trip has its own random link.** The bare site is a blank draft. The first time you name the trip or pick a date, it gets a 20-character random id and the address bar switches to it: `…/lets-eat/#kl0gr1pzq58cz59uw4rz`. Share that link; knowing it is the access code, and it's far too long to guess.
+- **Each trip has its own random link.** The bare site is a blank draft. The first time you name the trip or pick a date, it gets a 20-character random id and the address bar switches to it: `letsplan.link/t/kl0gr1pzq58cz59uw4rz` (older `#kl0gr…` links still work and switch over). Share that link; knowing it is the access code, and it's far too long to guess.
 - **Share trip** (bottom of the page, next to the trip name) opens the phone's share sheet, or copies the link on computers. It shares a short link, `https://letsplan.link/t/<id>`, which shows a preview of the trip when pasted into a chat (see below) and then opens it.
 - **The link never changes.** Rename the trip as often as you like; everyone's link keeps working.
 - **A link to a trip that doesn't exist** (say, cut off when copied) says so and opens a blank draft instead of creating it.
@@ -50,7 +50,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 
 The domain letsplan.link is run by a small Cloudflare Worker in `worker/`:
 
-- `letsplan.link/t/<id>` answers with a page carrying the trip's preview tags (its name, dates and totals), then sends people on to `letsplan.link/#<id>`. Chat apps never see what comes after a `#`, which is why trip links need this path for a preview of their own.
+- `letsplan.link/t/<id>` is the app opened on that trip, with the trip's own preview tags (its name, dates and totals) swapped in. It's the address the app shows and Share trip hands out, so any copied trip link gets its preview. Chat apps never see what comes after a `#`, which is why trips need this path. There's no redirect, since some apps (iMessage) load the page like a browser and would follow it to the plain tags.
 - `letsplan.link/og/<id>.png` draws the preview image: the trip's emoji, name and dates, with its days, meals and items along the bottom like the page's footer, in the colour and title font the trip was made in. Images are cached for a day; the link carries a version so a changed trip gets a new image.
 - Everything else is passed through to GitHub Pages, so the app still deploys from `main`.
 - The old address, `jonnyabowd.github.io/lets-eat`, sends people on to letsplan.link (same trip link). Each address keeps its own browser storage, so the move brings along who you are on each trip, your look and any unsaved draft.
