@@ -53,6 +53,7 @@ The domain letsplan.link is run by a small Cloudflare Worker in `worker/`:
 - `letsplan.link/t/<id>` answers with a page carrying the trip's preview tags (its name, dates and totals), then sends people on to `letsplan.link/#<id>`. Chat apps never see what comes after a `#`, which is why trip links need this path for a preview of their own.
 - `letsplan.link/og/<id>.png` draws the preview image: the trip's emoji, name and dates, with its days, meals and items along the bottom like the page's footer, in the colour and title font the trip was made in. Images are cached for a day; the link carries a version so a changed trip gets a new image.
 - Everything else is passed through to GitHub Pages, so the app still deploys from `main`.
+- The old address, `jonnyabowd.github.io/lets-eat`, sends people on to letsplan.link (same trip link). Each address keeps its own browser storage, so the move brings along who you are on each trip, your look and any unsaved draft.
 
 To deploy a change to the Worker: in `worker/`, run `npm install`, then `npx wrangler deploy` with `CLOUDFLARE_API_TOKEN` set to a token that has Workers Scripts edit on the account and Workers Routes and DNS edit on letsplan.link.
 

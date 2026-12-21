@@ -3,6 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// The app lives at letsplan.link. The old GitHub address sends you there, bringing along what this
+// browser remembers (who you are on each trip, your look, an unsaved draft), since each address keeps
+// its own. letsplan.link puts those in place, unless it already has its own, and tidies the address.
+(function(){try{
+  var h=location.hash.slice(1),i=h.indexOf("~m="),id=i<0?h:h.slice(0,i),ok=/^lets-eat-(me|look|view|draft)/;
+  if(location.hostname==="jonnyabowd.github.io"){
+    var keep={},n=0;Object.keys(localStorage).forEach(function(k){var v=localStorage.getItem(k);if(ok.test(k)&&v.length<20000){keep[k]=v;n++}});
+    var to=(id?id:"")+(n?"~m="+encodeURIComponent(JSON.stringify(keep)):"");
+    location.replace("https://letsplan.link/"+location.search+(to?"#"+to:""));return;
+  }
+  if(i>=0){
+    history.replaceState(null,"",location.pathname+location.search+(id?"#"+id:""));
+    var o=JSON.parse(decodeURIComponent(h.slice(i+3)));
+    Object.keys(o).forEach(function(k){if(ok.test(k)&&typeof o[k]==="string"&&localStorage.getItem(k)===null)localStorage.setItem(k,o[k])});
+  }
+}catch(e){}})();
+</script>
 <meta name="theme-color" id="themeColor" content="hsl(152 38% 11%)">
 <title>Let's Eat</title>
 <meta name="description" content="Plan the food for your trip, together">
