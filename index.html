@@ -886,7 +886,7 @@ $("meColors").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;
 $("meHue").oninput=()=>{ensureMe().hue=+$("meHue").value;showMe()};
 $("meHue").onchange=meSaved;
 function setAvEmoji(em){
-  const p=ensureMe();p.emoji=em;if(p.photo){delete p.photo;srcDrop(p.id)}
+  const p=ensureMe();p.emoji=em;dropPhoto(p);
   $("meEmojiAny").value="";emojiFilter($("meEmojiAny"),$("meGrid"),false,()=>{});meSaved();
 }
 $("meGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setAvEmoji(b.dataset.emoji)};
@@ -896,12 +896,12 @@ $("meSave").onclick=()=>{document.activeElement?.blur?.();meClose()?.focus()};
 $("meRemove").onclick=()=>{
   const p=editing();if(!p)return;
   if(!confirm(`Remove ${p.name||"this person"}? Their dishes stay, just without an avatar.`))return;
-  plan.people=(plan.people||[]).filter(o=>o!==p);srcDrop(p.id);
+  plan.people=(plan.people||[]).filter(o=>o!==p);dropPhoto(p);
   plan.days.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{if(x.who===p.id)delete x.who})));
   if(meId===p.id){meId=null;rememberMe()}
   const a=meClose();commit();(a&&a.isConnected?a:whoBtn(a&&{x:a.dataset.x}))?.focus({preventScroll:true});
 };
-$("meNoEmoji").onclick=()=>{const p=editing();if(p){delete p.photo;delete p.emoji;srcDrop(p.id);meSaved()}};
+$("meNoEmoji").onclick=()=>{const p=editing();if(p){dropPhoto(p);delete p.emoji;meSaved()}};
 // A new photo opens the crop view: drag to move it, pinch, scroll or slide to zoom, then it's shrunk
 // to a 96px JPEG of what's in the circle. Big photos are scaled down first so dragging stays smooth.
 $("meFile").onchange=async()=>{
@@ -910,17 +910,17 @@ $("meFile").onchange=async()=>{
     let img=await createImageBitmap(f);const big=Math.max(img.width,img.height);
     if(big>1200){const k=1200/big,c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);img=c}
-    cropOpen(img,null,true);
+    cropOpen(img,null,"new");
   }catch(_){status("Couldn't read that photo. Try a JPEG or PNG.",true)}
 };
 const CV=240;// the crop circle's size in its own units; offsets are kept in these
 let crop=null;
-// The uncropped photo stays in this browser only (it's too big for the shared trip), so whoever
-// uploaded it can re-crop from the full picture; anyone else re-crops from the small saved avatar.
-const srcKey=id=>"lets-eat-src:"+id;
-const srcLoad=id=>{try{return JSON.parse(localStorage.getItem(srcKey(id)))}catch(_){return null}};
-const srcDrop=id=>{try{localStorage.removeItem(srcKey(id))}catch(_){}};
-function cropOpen(img,st,fresh){crop={img,z:st?.z||1,x:st?.x||0,y:st?.y||0,fresh};$("cropZoom").value=crop.z;$("crop").hidden=false;cropDraw();$("cropUse").focus({preventScroll:true})}
+// The whole photo is kept with the person (shrunk to 400px, about 20KB) along with where it was
+// cropped, so anyone on the trip can reopen the crop, zoom back out and move it around.
+// (Photos cropped before this kept their whole photo in that browser only; it's still used there.)
+const oldSrc=id=>{try{return JSON.parse(localStorage.getItem("lets-eat-src:"+id))}catch(_){return null}};
+function dropPhoto(p){delete p.photo;delete p.src;delete p.crop;try{localStorage.removeItem("lets-eat-src:"+p.id)}catch(_){}}
+function cropOpen(img,st,from){crop={img,z:+st?.z||1,x:+st?.x||0,y:+st?.y||0,from};$("cropZoom").value=crop.z;$("crop").hidden=false;cropDraw();$("cropUse").focus({preventScroll:true})}
 function cropClose(){$("crop").hidden=true;crop=null}
 // keep the photo covering the whole circle; returns its scale
 function cropFit(){
@@ -950,24 +950,22 @@ $("cropCancel").onclick=cropClose;
 $("cropUse").onclick=()=>{
   if(!crop)return;const n=96,c=document.createElement("canvas");c.width=c.height=n;cropPaint(c.getContext("2d"),n);
   const p=ensureMe();p.photo=c.toDataURL("image/jpeg",.82);
-  const st=srcLoad(p.id),pos={z:crop.z,x:crop.x,y:crop.y};
-  try{
-    if(crop.fresh){// keep a medium copy of the whole photo for re-cropping later
-      const k=Math.min(1,800/Math.max(crop.img.width,crop.img.height)),o=document.createElement("canvas");
-      o.width=Math.round(crop.img.width*k);o.height=Math.round(crop.img.height*k);o.getContext("2d").drawImage(crop.img,0,0,o.width,o.height);
-      localStorage.setItem(srcKey(p.id),JSON.stringify({src:o.toDataURL("image/jpeg",.85),...pos}));
-    }else if(st)localStorage.setItem(srcKey(p.id),JSON.stringify({...st,...pos}));
-  }catch(_){srcDrop(p.id)}// no room: it'll re-crop from the small one
+  if(crop.from!=="plan"){
+    const k=Math.min(1,400/Math.max(crop.img.width,crop.img.height)),o=document.createElement("canvas");
+    o.width=Math.round(crop.img.width*k);o.height=Math.round(crop.img.height*k);o.getContext("2d").drawImage(crop.img,0,0,o.width,o.height);
+    p.src=o.toDataURL("image/jpeg",.8);try{localStorage.removeItem("lets-eat-src:"+p.id)}catch(_){}
+  }
+  const rd=v=>Math.round(v*1000)/1000;p.crop={z:rd(crop.z),x:rd(crop.x),y:rd(crop.y)};
   cropClose();meSaved();
 };
 // Tapping a photo avatar in the panel opens the crop again, where it was left
 $("mePreview").onclick=async e=>{
   if(!e.target.closest("#meRecrop"))return;
   const p=editing();if(!p?.photo)return;
-  const st=srcLoad(p.id),useSrc=st&&PHOTO_OK.test(st.src||"");
+  const old=oldSrc(p.id),from=PHOTO_OK.test(p.src||"")?"plan":old&&PHOTO_OK.test(old.src||"")?"old":"small";
   try{
-    const im=new Image();im.src=useSrc?st.src:p.photo;await im.decode();
-    cropOpen(await createImageBitmap(im),useSrc?st:null,false);
+    const im=new Image();im.src=from==="plan"?p.src:from==="old"?old.src:p.photo;await im.decode();
+    cropOpen(await createImageBitmap(im),from==="plan"?p.crop:from==="old"?old:null,from);
   }catch(_){status("Couldn't open that photo. Try uploading it again.",true)}
 };
 // (a tap on something a panel just redrew has no parent any more; that's still inside)
