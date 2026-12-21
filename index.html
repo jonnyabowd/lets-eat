@@ -41,38 +41,43 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .av{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:hsl(var(--ah,152) 38% 58%);color:hsl(var(--ah,152) 38% 12%);font:600 11px/1 Rubik,system-ui,sans-serif;object-fit:cover;overflow:hidden;user-select:none}
 .av.md{width:32px;height:32px;font-size:14px}
 .av.lg{width:56px;height:56px;font-size:24px}
-/* the person you're adding as sits at the right of the title row (an empty circle until someone is set up) */
-header .me{position:absolute;right:8px;top:0;height:48px;display:flex;align-items:center;z-index:6}
+/* emoji avatars sit on a colour like letters do */
+.av.emo{font-size:13px;line-height:1}
+.av.md.emo{font-size:20px}
+.av.lg.emo{font-size:34px}
 .pp{position:relative;flex:none;display:grid;place-items:center;padding:0;border:0;background:none;border-radius:50%;color:var(--mute)}
 .noone{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
 .noone .ic{width:16px;height:16px}
+.noone.sm{width:20px;height:20px;border-width:1.5px}
+.noone.sm .ic{width:12px;height:12px}
+.noone.lg{width:56px;height:56px}
+.noone.lg .ic{width:26px;height:26px}
 @media(hover:hover){.pp:hover .noone{border-color:var(--mute)}}
 /* the switcher: everyone as big, easy-to-tap circles in a pill that opens over whatever was tapped */
 .picker{position:fixed;z-index:30;display:flex;gap:8px;align-items:center;padding:6px;max-width:calc(100vw - 16px);overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px var(--shade);animation:pickin .16s ease-out}
 .picker[hidden]{display:none}
 .picker .av,.picker .noone{width:44px;height:44px;font-size:18px}
 .picker .noone .ic{width:20px;height:20px}
+.picker .av.emo{font-size:26px}
 .picker .pp[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 @keyframes pickin{from{opacity:0;transform:scale(.92)}}
 @media(prefers-reduced-motion:reduce){.picker{animation:none}}
 .dish .who{flex:none;display:grid;padding:0;border:0;background:none;border-radius:50%}
-.mepop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;width:min(320px,calc(100vw - 28px));display:flex;flex-direction:column;gap:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
-.mepop[hidden]{display:none}
-.mepop h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
-.mehead{display:flex;align-items:center;gap:12px}
-.mepop input:not([type=file]){flex:1;min-width:0;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.emojis.mepop{position:fixed;z-index:30}
+.mehead{display:flex;align-items:center;gap:12px;padding:10px}
+.mepop input:not([type=file]){flex:1;min-width:0;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
 .mepop input:focus{border-color:var(--acc);outline:0}
-.mephoto{display:flex;align-items:center;gap:8px}
-.mephoto .btn{display:inline-grid;place-items:center;color:var(--ink);cursor:pointer}
-.mephoto .link{font-size:12px}
-.meletter label{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;font-weight:500;color:var(--mute)}
-.meletter input{max-width:64px;text-align:center}
-.meletter[hidden],.mepeople[hidden],.mephoto .link[hidden]{display:none}
+#meGrid{border-top:1px solid var(--line)}
+.meother{display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
+.meother label:not(.btn){flex:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:var(--mute)}
+.meother label input{flex:none!important;width:64px;text-align:center}
+.meother .btn{display:inline-grid;place-items:center;color:var(--ink);cursor:pointer}
+.mepop .link[hidden]{display:none}
 #meColors button{background:hsl(var(--sh) var(--s) 58%) padding-box}
 /* emoji picker: a small panel under the title */
 .emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(540px,80vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
 .emojis[hidden]{display:none}
-#emojiGrid{flex:0 1 216px;min-height:0;overflow-y:auto;padding:6px 10px 8px}
+#emojiGrid,#meGrid{flex:0 1 216px;min-height:0;overflow-y:auto;padding:6px 10px 8px}
 .emojis h4{margin:10px 4px 4px;font-size:12px;font-weight:500;color:var(--mute)}
 .emojis .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 .emojis .grid button{height:42px;border:1px solid transparent;border-radius:10px;background:none;font-size:24px;line-height:1;padding:0}
@@ -209,7 +214,7 @@ body:not(.mealfocus) .L1>.row .sum{margin-top:-7px}
 @media(hover:hover){.addmeal:hover{color:var(--ink)}}
 /* the day's date matches the day name's size (it stays Rubik) */
 .L1>.row .head>.r{font-size:calc(24px*var(--dz));line-height:1.1;transition:font-size .154s}
-.mealfocus .L1>.row .head>.r{font-size:20px}
+.mealfocus .L1>.row .head>.r{font-size:17px}
 .L3>.row .n{font-weight:500;font-size:16px}
 .L3>.row .who{color:var(--mute);font-size:12px;white-space:nowrap}
 .L3 .desc{color:var(--mute);font-size:16px;margin:-4px 0 4px 36px}
@@ -288,10 +293,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .flat .L2 .add{margin:4px 0 6px -8px}
 .flat .L2 ol.steps,.flat .L2 ul.eq{padding-left:22px}
 .flat .L2 .empty{padding-top:2px}
-.dish.by::before{display:none}
-.dish>.av{margin:0 0 0 0}
 .dish{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
-.dish::before{content:"";flex:none;width:16px;height:14px;margin:0 0 0 2px;transform:translateY(-4px);background:var(--mute);-webkit-mask:var(--enter) center/contain no-repeat;mask:var(--enter) center/contain no-repeat}
 :root{--enter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M3 1.5v5a2.5 2.5 0 0 0 2.5 2.5H14M10.5 5.5 14 9l-3.5 3.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .tog .ic{width:45%;height:45%;display:block}
 /* a finished day: white check, half again as big as the plus/minus */
@@ -311,8 +313,8 @@ ol.steps li,ul.eq li{margin:3px 0}
 .ghost .gm{visibility:hidden}
 .ghost .gm+b{height:34px;width:100%!important;border:1px solid var(--line);border-radius:10px;background:none}
 @media(prefers-reduced-motion:reduce){.flat .L2>.row::after,.L1>.row h2,.L2>.row h3{transition:none}}
-@media(min-width:601px){header h1{font-size:calc(64px*var(--dz));height:70px;line-height:70px}header .me{height:70px}header input.title{font-size:24px}}
-@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:calc(32px*var(--dz))}.L2>.row h3{font-size:16px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:calc(32px*var(--dz))}.L1>.row .head>.r{font-size:calc(20px*var(--dz))}.mealfocus .L1>.row .head>.r{font-size:20px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
+@media(min-width:601px){header h1{font-size:calc(64px*var(--dz));height:70px;line-height:70px}header input.title{font-size:24px}}
+@media(max-width:600px){:root{--ind:20px}.L1>.row h2{font-size:calc(32px*var(--dz))}.L2>.row h3{font-size:16px}.mealfocus .L1>.row h2{font-size:20px}.mealfocus .L2>.row h3{font-size:calc(32px*var(--dz))}.L1>.row .head>.r{font-size:calc(20px*var(--dz))}.mealfocus .L1>.row .head>.r{font-size:17px}.ing li{grid-template-columns:4.8em minmax(0,1fr);padding-left:30px}.L3 .desc,.meta,.empty{padding-left:30px;margin-left:0}ol.steps,ul.eq{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){.kids,.closed>.kids,.kids>.in>:not(.thread),.closed>.kids>.in>:not(.thread){transition:none}}
 </style>
 </head>
@@ -329,18 +331,19 @@ ol.steps li,ul.eq li{margin:3px 0}
             <label class="custom"><span>Custom</span><input type="range" id="hue" min="0" max="359" step="1" aria-label="Custom theme colour"></label></div>
           <div class="fonts" id="fonts" role="group" aria-label="Title font"></div>
         </div>
-        <div class="me" id="meBar"></div>
-        <div class="picker" id="picker" role="group" hidden></div>
-        <div class="mepop" id="mePop" role="dialog" aria-label="Edit avatar" hidden>
-          <div class="mehead"><span id="mePreview"></span><input id="meName" autocomplete="off" placeholder="Your name" aria-label="Your name" enterkeyhint="done"></div>
-          <div class="mephoto"><label class="btn" for="meFile">Upload photo</label><input type="file" id="meFile" accept="image/*" hidden><button class="link" id="meNoPhoto" type="button" hidden>Use a letter instead</button></div>
-          <div class="meletter" id="meLetterBox"><label><span>Letter</span><input id="meLetter" maxlength="2" autocomplete="off" aria-label="Avatar letter"></label><div class="swatches" id="meColors" role="group" aria-label="Avatar colour"></div></div>
-        </div>
       </div>
       <input class="title" id="title" aria-label="Trip name" placeholder="Enter trip name" enterkeyhint="done">
     </div>
   </div>
 </header>
+<div class="picker" id="picker" role="group" aria-label="Who's this from?" hidden></div>
+<div class="emojis mepop" id="mePop" role="dialog" aria-label="Edit avatar" hidden>
+  <div class="mehead"><span id="mePreview"></span><input id="meName" autocomplete="off" placeholder="Name" aria-label="Name" enterkeyhint="done"></div>
+  <div id="meGrid"></div>
+  <div class="any"><input id="meEmojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji for the avatar" enterkeyhint="done"><button class="link" id="meNoEmoji" type="button">Use letter</button></div>
+  <div class="themes"><div class="swatches" id="meColors" role="group" aria-label="Avatar colour"></div></div>
+  <div class="meother"><label><span>Letter</span><input id="meLetter" maxlength="2" autocomplete="off" aria-label="Avatar letter"></label><input type="file" id="meFile" accept="image/*" hidden><label class="btn" for="meFile">Upload photo</label></div>
+</div>
 <main class="wrap">
   <div class="bar">
     <div class="swap" id="intro"><div><p class="intro">Enter start and end date</p></div></div>
@@ -372,8 +375,13 @@ const EMOJIS=[
   ["Trips & places","🏡 🏠 🏕️ ⛺ 🏖️ 🏝️ 🏔️ ⛷️ 🏂 🌲 🌊 🛶 🚤 🚗 🚐 ✈️ 🗺️ 🧳 🔥 🌅 🌄 ☀️ ❄️ 🌙"],
   ["Celebrations","🎉 🎊 🥳 🎈 🎁 💍 💐 🎄 🎃 🦃 🐣 🎆 ❤️ ⭐"]
 ].map(([n,e])=>[n,e.split(" ")]);
+// Avatars can be any emoji too: faces and animals first, then the same sets as the trip
+const AV_EMOJIS=[
+  ["Faces","😀 😎 🤠 🥳 😋 🤓 😇 🤩 😜 🙃 😴 🤗 🧐 😈 👻 🤖 👽 💀"],
+  ["Animals","🐶 🐱 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🦉 🦄 🐙 🦖"]
+].map(([n,e])=>[n,e.split(" ")]).concat(EMOJIS);
 // Search words for the grid, so typing "taco" finds 🌮
-const WORDS=Object.fromEntries(`🍽️ plate dinner meal food fork knife|🍕 pizza|🍔 burger hamburger|🌮 taco mexican|🌯 burrito wrap|🥗 salad|🍝 pasta spaghetti italian|🍜 ramen noodles soup pho|🍣 sushi japanese|🍱 bento|🥘 paella stew|🍲 soup stew pot|🥩 steak meat bbq|🍗 chicken|🍖 meat ribs bbq|🥓 bacon|🍳 egg breakfast|🥞 pancakes breakfast|🧇 waffle breakfast|🥐 croissant pastry|🥯 bagel|🍞 bread toast|🧀 cheese|🥪 sandwich|🌭 hot dog|🍟 fries chips|🥟 dumpling|🍤 shrimp prawn|🦞 lobster|🦀 crab|🐟 fish|🥑 avocado|🌽 corn|🍅 tomato|🥕 carrot|🍓 strawberry fruit|🍑 peach fruit|🍉 watermelon fruit|🍎 apple fruit|🍰 cake dessert|🎂 birthday cake|🧁 cupcake|🍪 cookie|🍩 donut doughnut|🍦 ice cream|🥧 pie|☕ coffee|🍵 tea|🧃 juice|🥤 soda drink|🍺 beer|🍻 beers cheers|🍷 wine|🥂 champagne cheers|🍾 champagne bottle|🍹 cocktail tropical|🍸 cocktail martini|🥃 whiskey|🏡 house home|🏠 house home|🏕️ camping|⛺ tent camping|🏖️ beach|🏝️ island beach|🏔️ mountain|⛷️ ski|🏂 snowboard|🌲 tree forest|🌊 wave ocean sea lake|🛶 canoe|🚤 boat|🚗 car road trip|🚐 van road trip|✈️ plane flight|🗺️ map|🧳 luggage travel|🔥 fire campfire|🌅 sunrise sunset|🌄 sunrise mountain|☀️ sun summer|❄️ snow winter|🌙 moon night|🎉 party|🎊 confetti party|🥳 party celebrate|🎈 balloon|🎁 gift present|💍 ring wedding|💐 flowers bouquet|🎄 christmas tree|🎃 halloween pumpkin|🦃 turkey thanksgiving|🐣 easter chick|🎆 fireworks|❤️ heart love|⭐ star`.split("|").map(x=>{const[e,...w]=x.split(" ");return[e,w.join(" ")]}));
+const WORDS=Object.fromEntries(`🍽️ plate dinner meal food fork knife|🍕 pizza|🍔 burger hamburger|🌮 taco mexican|🌯 burrito wrap|🥗 salad|🍝 pasta spaghetti italian|🍜 ramen noodles soup pho|🍣 sushi japanese|🍱 bento|🥘 paella stew|🍲 soup stew pot|🥩 steak meat bbq|🍗 chicken|🍖 meat ribs bbq|🥓 bacon|🍳 egg breakfast|🥞 pancakes breakfast|🧇 waffle breakfast|🥐 croissant pastry|🥯 bagel|🍞 bread toast|🧀 cheese|🥪 sandwich|🌭 hot dog|🍟 fries chips|🥟 dumpling|🍤 shrimp prawn|🦞 lobster|🦀 crab|🐟 fish|🥑 avocado|🌽 corn|🍅 tomato|🥕 carrot|🍓 strawberry fruit|🍑 peach fruit|🍉 watermelon fruit|🍎 apple fruit|🍰 cake dessert|🎂 birthday cake|🧁 cupcake|🍪 cookie|🍩 donut doughnut|🍦 ice cream|🥧 pie|☕ coffee|🍵 tea|🧃 juice|🥤 soda drink|🍺 beer|🍻 beers cheers|🍷 wine|🥂 champagne cheers|🍾 champagne bottle|🍹 cocktail tropical|🍸 cocktail martini|🥃 whiskey|🏡 house home|🏠 house home|🏕️ camping|⛺ tent camping|🏖️ beach|🏝️ island beach|🏔️ mountain|⛷️ ski|🏂 snowboard|🌲 tree forest|🌊 wave ocean sea lake|🛶 canoe|🚤 boat|🚗 car road trip|🚐 van road trip|✈️ plane flight|🗺️ map|🧳 luggage travel|🔥 fire campfire|🌅 sunrise sunset|🌄 sunrise mountain|☀️ sun summer|❄️ snow winter|🌙 moon night|🎉 party|🎊 confetti party|🥳 party celebrate|🎈 balloon|🎁 gift present|💍 ring wedding|💐 flowers bouquet|🎄 christmas tree|🎃 halloween pumpkin|🦃 turkey thanksgiving|🐣 easter chick|🎆 fireworks|❤️ heart love|⭐ star|😀 smile happy face|😎 cool sunglasses face|🤠 cowboy face|😋 yum tasty face|🤓 nerd glasses face|😇 angel face|🤩 star eyes face|😜 wink silly face|🙃 upside down face|😴 sleepy face|🤗 hug face|🧐 monocle face|😈 devil face|👻 ghost|🤖 robot|👽 alien|💀 skull|🐶 dog|🐱 cat|🦊 fox|🐻 bear|🐼 panda|🐨 koala|🐯 tiger|🦁 lion|🐮 cow|🐷 pig|🐸 frog|🐵 monkey|🐔 chicken hen|🐧 penguin|🦉 owl|🦄 unicorn|🐙 octopus|🦖 dinosaur t-rex`.split("|").map(x=>{const[e,...w]=x.split(" ");return[e,w.join(" ")]}));
 
 let plan=blank();
 const $=id=>document.getElementById(id);
@@ -428,6 +436,7 @@ function avatar(p,cls=""){
   const nm=esc(p.name||"Someone");
   if(p.photo&&PHOTO_OK.test(p.photo))return`<img class="av ${cls}" src="${p.photo}" alt="" title="${nm}">`;
   const h=Number.isFinite(+p.hue)?+p.hue:GREEN;
+  if(p.emoji)return`<span class="av emo ${cls}" style="--ah:${h}" title="${nm}" aria-hidden="true">${esc(p.emoji)}</span>`;
   return`<span class="av ${cls}" style="--ah:${h}" title="${nm}" aria-hidden="true">${esc(letterOf(p))}</span>`;
 }
 
@@ -437,7 +446,7 @@ function dishNode(day,meal,x){
   // A dish is just a name for now; only dishes that already carry details can expand
   if(!ing.length&&!st.length&&!eq.length&&!x.desc&&!x.by&&!x.servings&&!x.prep)
     {const who=person(x.who);
-    return`<div class="dish${who?" by":""}" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}">${who?`<button class="who" type="button" data-act="pickwho" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}" aria-label="Added as ${esc(who.name||"someone")}. Change who">${avatar(who)}</button>`:""}<button class="n" type="button" data-act="editname" aria-label="Edit ${esc(x.name)}">${esc(x.name)}</button>${del}</div>`;}
+    return`<div class="dish" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}"><button class="who" type="button" data-act="pickwho" data-d="${esc(day.id)}" data-m="${esc(meal.id)}" data-x="${esc(x.id)}" aria-haspopup="true" aria-label="${who?`From ${esc(who.name||"someone")}. Change who`:"Who's this from?"}">${who?avatar(who):`<span class="noone sm">${ICON.person}</span>`}</button><button class="n" type="button" data-act="editname" aria-label="Edit ${esc(x.name)}">${esc(x.name)}</button>${del}</div>`;}
   const kids=`
     ${(x.servings||x.prep||x.by)?`<div class="meta">${x.by?`<span>Cook <b>${esc(x.by)}</b></span>`:""}${x.servings?`<span>Serves <b>${esc(x.servings)}</b></span>`:""}${x.prep?`<span>Time <b>${esc(x.prep)}</b></span>`:""}</div>`:""}
     ${ing.length?`<ul class="ing">${ing.map(([q,i])=>`<li><span class="q" title="${esc(q)}">${esc(q)}</span><span>${esc(i)}</span></li>`).join("")}</ul>`:""}
@@ -555,7 +564,10 @@ document.addEventListener("click",e=>{
   else if(a==="more"){const w=b.closest(".addwrap");w.classList.remove("collapsed");w.querySelector("input").focus()}
   else if(a==="editname")editName(b);
   else if(a==="fold"){const n=toggle(b,false);if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:"start"})}
-  else if(a==="pickwho"){const x=find(ds.d,ds.m).meal?.dishes.find(y=>y.id===ds.x);if(!$("picker").hidden&&pickFor?.x===ds.x)closePicker();else if(x)openPicker(b,x.who,{dish:1,d:ds.d,m:ds.m,x:ds.x})}
+  else if(a==="pickwho"){const x=find(ds.d,ds.m).meal?.dishes.find(y=>y.id===ds.x),t={d:ds.d,m:ds.m,x:ds.x};
+    if((!$("picker").hidden&&pickFor?.x===ds.x)||(!$("mePop").hidden&&editFor?.x===ds.x)){closePicker();meClose()}// tapped again: close
+    else if(x&&!(plan.people||[]).length)meOpen(null,t);// nobody yet: straight to adding someone
+    else if(x)openPicker(b,x.who,t)}
   else if(a==="skipmeal"){const{meal}=find(ds.d,ds.m);if(meal&&!meal.dishes.length){meal.off=true;commit()}}
   else if(a==="addmeal"){
     const{meal}=find(ds.d,ds.m);if(!meal)return;
@@ -650,13 +662,13 @@ $("title").onchange=()=>{plan.title=$("title").value.trim();if(plan.title)cycleS
 function emojiOpen(on){
   $("emojiPop").hidden=!on;$("emojiBtn").setAttribute("aria-expanded",on);
   if(!on)return;
-  meOpen(false);
+  meClose();closePicker();
   loadFonts(FONTS.map(f=>f[0]));
-  const cur=plan.emoji||PLATE;
-  $("emojiGrid").innerHTML=EMOJIS.map(([n,list])=>`<h4>${n}</h4><div class="grid">${list.map(e=>`<button type="button" data-emoji="${e}" aria-label="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`).join("");
+  $("emojiGrid").innerHTML=gridHTML(EMOJIS,plan.emoji||PLATE);
   $("emojiAny").value="";
   $("emojiGrid").querySelector('[aria-pressed="true"]')?.focus()||$("emojiGrid").querySelector("button")?.focus();
 }
+const gridHTML=(cats,cur)=>cats.map(([n,list])=>`<h4>${n}</h4><div class="grid">${list.map(e=>`<button type="button" data-emoji="${e}" aria-label="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`).join("");
 function setEmoji(e){
   plan.emoji=e===PLATE?"":e;showEmoji();emojiOpen(false);$("emojiBtn").focus();commit(true);
 }
@@ -668,18 +680,22 @@ function firstEmoji(t){
 $("emojiBtn").onclick=e=>{e.stopPropagation();emojiOpen($("emojiPop").hidden)};
 $("emojiGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setEmoji(b.dataset.emoji)};
 // The field takes a real emoji (keyboard, paste, predictive text) or a word that filters the grid
-function emojiTyped(final){
-  const v=$("emojiAny").value,e=firstEmoji(v);if(e){setEmoji(e);return}
-  const q=v.trim().toLowerCase(),g=$("emojiGrid");let first=null;
+// (shared by the trip's emoji and the avatar panel)
+function emojiFilter(inp,g,final,pick){
+  const v=inp.value,e=firstEmoji(v);if(e){pick(e);return}
+  const q=v.trim().toLowerCase();let first=null;
   g.querySelectorAll(".grid").forEach(grid=>{let any=false;
     grid.querySelectorAll("button").forEach(b=>{const ok=!q||(b.dataset.emoji+" "+(WORDS[b.dataset.emoji]||"")).includes(q);b.hidden=!ok;if(ok){any=true;first=first||b}});
     grid.hidden=grid.previousElementSibling.hidden=!any});
   let none=g.querySelector(".nomatch");if(!first&&!none){none=document.createElement("p");none.className="nomatch";g.append(none)}
   if(none){none.hidden=!!first;none.textContent=`No match for "${v.trim()}". Switch to the emoji keyboard to type one.`}
-  if(final&&q&&first)setEmoji(first.dataset.emoji);
+  if(final&&q&&first)pick(first.dataset.emoji);
 }
-["input","change","compositionend","keyup"].forEach(t=>$("emojiAny").addEventListener(t,()=>emojiTyped(false)));
-$("emojiAny").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();emojiTyped(true)}});
+function emojiField(inp,g,pick){
+  ["input","change","compositionend","keyup"].forEach(t=>inp.addEventListener(t,()=>emojiFilter(inp,g,false,pick)));
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();emojiFilter(inp,g,true,pick)}});
+}
+emojiField($("emojiAny"),$("emojiGrid"),setEmoji);
 $("emojiReset").onclick=()=>setEmoji(PLATE);
 
 // --- Theme: the whole palette is one hue at fixed lightness steps, so a theme is just a hue.
@@ -746,76 +762,88 @@ function cycleStop(){clearInterval(cycler);cycler=null}
 $("fonts").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;cycleStop();look.font=b.dataset.font;showFont();saveLook()};
 document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
 
-// --- People: the person you're adding as shows at the right of the title. Tap it to open the switcher:
-// tap someone to add dishes as them (handy for adding for a friend), tap the selected person to edit
-// their name, photo or letter, or the empty circle to add someone new. A dish's avatar opens the same
-// switcher to change who it's credited to.
-let meBefore=null,pickFor=null;
+// --- People: every dish shows who it's from: their avatar, or an empty circle until someone's set up.
+// Tap it for the switcher: tap someone to credit the dish to them, tap the person already on it to edit
+// their avatar (name, emoji, letter and colour, or a photo), or the empty circle to add someone new.
+// Whoever was last picked or added is used for the next dishes you add; this browser remembers them.
+let pickFor=null,editId=null,editFor=null;
+const editing=()=>person(editId);
+const dishOf=t=>t&&find(t.d,t.m).meal?.dishes.find(y=>y.id===t.x);
+const whoBtn=t=>t&&document.querySelector(`.dish[data-x="${CSS.escape(t.x)}"] .who`);
 function showMe(){
-  const p=me();
-  $("meBar").innerHTML=`<button type="button" class="pp" id="meBtn" aria-haspopup="true" aria-label="${p?`Adding as ${esc(p.name||"no name")}. Switch or edit`:"Add yourself"}">${p?avatar(p,"md"):`<span class="noone">${ICON.person}</span>`}</button>`;
   if($("mePop").hidden)return;
-  $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="av lg" style="--ah:${hueNow()}">${ICON.person}</span>`;
+  const p=editing();
+  $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="noone lg">${ICON.person}</span>`;
   if(document.activeElement!==$("meName"))$("meName").value=p?.name||"";
   if(document.activeElement!==$("meLetter"))$("meLetter").value=p?.letter||"";
   $("meLetter").placeholder=p?letterOf({name:p.name}):"A";
-  const photo=!!(p&&p.photo);
-  $("meNoPhoto").hidden=!photo;$("meLetterBox").hidden=photo;
+  $("meNoEmoji").hidden=!(p&&(p.emoji||p.photo));
+  $("meGrid").querySelectorAll("[data-emoji]").forEach(b=>b.setAttribute("aria-pressed",!!p&&!p.photo&&b.dataset.emoji===p.emoji));
   if(!$("meColors").children.length)$("meColors").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   $("meColors").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",!!p&&+b.dataset.hue===+p.hue));
 }
-// Open the switcher over the tapped avatar: from the header it opens leftwards, from a dish rightwards
+// The switcher opens over the dish's avatar, selected person first
 function openPicker(anchor,sel,target){
+  meClose();
   const all=plan.people||[],cur=person(sel),order=cur?[cur,...all.filter(o=>o!==cur)]:all;
   const pk=$("picker");pickFor=target;
-  pk.setAttribute("aria-label",target.dish?"Credit this dish to":"Add dishes as");
-  pk.innerHTML=order.map(o=>`<button type="button" class="pp" data-who="${esc(o.id)}" aria-pressed="${o===cur}" aria-label="${esc(o.name||"No name")}${o===cur&&!target.dish?" (selected; tap to edit)":""}" title="${esc(o.name||"")}">${avatar(o)}</button>`).join("")
-    +(target.dish?"":`<button type="button" class="pp" data-who="new" aria-label="Add someone"><span class="noone">${ICON.person}</span></button>`);
+  pk.innerHTML=order.map(o=>`<button type="button" class="pp" data-who="${esc(o.id)}" aria-pressed="${o===cur}" aria-label="${esc(o.name||"No name")}${o===cur?" (selected; tap to edit)":""}" title="${esc(o.name||"")}">${avatar(o)}</button>`).join("")
+    +`<button type="button" class="pp" data-who="new" aria-label="Add someone"><span class="noone">${ICON.person}</span></button>`;
   pk.hidden=false;
   const a=anchor.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight,pad=8;
-  let left=target.dish?a.left-7:a.right+7-w;left=Math.max(pad,Math.min(left,innerWidth-w-pad));
-  pk.style.left=left+"px";pk.style.top=Math.max(pad,a.top+a.height/2-h/2)+"px";
+  pk.style.left=Math.max(pad,Math.min(a.left-7,innerWidth-w-pad))+"px";pk.style.top=Math.max(pad,a.top+a.height/2-h/2)+"px";
   (pk.querySelector('[aria-pressed="true"]')||pk.querySelector(".pp"))?.focus({preventScroll:true});
 }
 function closePicker(){if(!$("picker").hidden){$("picker").hidden=true;pickFor=null}}
 const rememberMe=()=>{try{meId?localStorage.setItem(meKey(),meId):localStorage.removeItem(meKey())}catch(_){}};
-function meOpen(on){
-  $("mePop").hidden=!on;
-  if(on){emojiOpen(false);closePicker();showMe();if(!me())$("meName").focus();return}
-  // backing out of "add someone" without typing anything goes back to who was selected
-  if(!me()&&meBefore){meId=meBefore;rememberMe()}
-  meBefore=null;showMe();
+// The edit panel opens under the dish's avatar, or above it when there's more room there
+function meOpen(id,t){
+  closePicker();emojiOpen(false);
+  editId=id;editFor=t;
+  $("meGrid").innerHTML=gridHTML(AV_EMOJIS,"");$("meEmojiAny").value="";
+  $("mePop").hidden=false;showMe();placeMe();$("meGrid").scrollTop=0;
+  if(!editing()&&!matchMedia("(pointer:coarse)").matches)$("meName").focus({preventScroll:true});
 }
-// the first edit makes the new person, with a random theme colour
+function placeMe(){
+  const pop=$("mePop"),a=whoBtn(editFor);if(pop.hidden||!a)return;
+  const r=a.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,pad=8,below=innerHeight-r.bottom-8-pad,above=r.top-8-pad;
+  const top=h<=below?r.bottom+8:h<=above?r.top-8-h:below>=above?innerHeight-h-pad:pad;
+  pop.style.left=Math.max(pad,Math.min(r.left-7,innerWidth-w-pad))+"px";pop.style.top=Math.max(pad,top)+"px";
+}
+function meClose(){
+  if($("mePop").hidden)return null;
+  const a=whoBtn(editFor);$("mePop").hidden=true;editId=editFor=null;return a;
+}
+// the first edit makes the new person (with a random theme colour) and puts them on the dish
 function ensureMe(){
-  let p=me();if(p)return p;
+  let p=editing();if(p)return p;
   p={id:uid(),name:"",hue:THEMES[Math.floor(Math.random()*THEMES.length)][1]};
-  (plan.people||(plan.people=[])).push(p);meId=p.id;meBefore=null;rememberMe();
+  (plan.people||(plan.people=[])).push(p);editId=meId=p.id;rememberMe();
+  const x=dishOf(editFor);if(x)x.who=p.id;
   return p;
 }
-const meSaved=()=>{showMe();commit()};
-$("meBar").onclick=e=>{
-  e.stopPropagation();
-  if(!(plan.people||[]).length){meBefore=meId;meId=null;meOpen(true);return}// nobody yet: straight to adding yourself
-  if(!$("picker").hidden){closePicker();return}
-  openPicker($("meBtn"),meId,{me:1});
-};
+const meSaved=()=>{commit();showMe();placeMe()};
 $("picker").onclick=e=>{
   e.stopPropagation();
   const b=e.target.closest("[data-who]");if(!b||!pickFor)return;
-  const who=b.dataset.who,t=pickFor;closePicker();
-  if(t.dish){const{meal}=find(t.d,t.m),x=meal&&meal.dishes.find(y=>y.id===t.x);if(x&&x.who!==who){x.who=who;commit()}return}
-  if(who==="new"){meBefore=meId;meId=null;meOpen(true);return}
-  if(who===meId){meOpen(true);return}// already selected: edit them
-  meId=who;rememberMe();showMe();
+  const who=b.dataset.who,t=pickFor,x=dishOf(t);closePicker();
+  if(who==="new"){meOpen(null,t);return}
+  if(x&&x.who===who){meId=who;rememberMe();meOpen(who,t);return}// already on the dish: edit them
+  meId=who;rememberMe();if(x){x.who=who;commit()}
 };
 $("meName").oninput=()=>{ensureMe().name=$("meName").value.trim().slice(0,40);showMe()};
 $("meName").onchange=meSaved;
 $("meName").onkeydown=e=>{if(e.key==="Enter")$("meName").blur()};
-$("meLetter").oninput=()=>{ensureMe().letter=$("meLetter").value.trim();showMe()};
+$("meLetter").oninput=()=>{const p=ensureMe();p.letter=$("meLetter").value.trim();delete p.emoji;delete p.photo;showMe()};
 $("meLetter").onchange=meSaved;
 $("meColors").onclick=e=>{const b=e.target.closest("[data-hue]");if(!b)return;ensureMe().hue=+b.dataset.hue;meSaved()};
-$("meNoPhoto").onclick=()=>{const p=me();if(p){delete p.photo;meSaved()}};
+function setAvEmoji(em){
+  const p=ensureMe();p.emoji=em;delete p.photo;
+  $("meEmojiAny").value="";emojiFilter($("meEmojiAny"),$("meGrid"),false,()=>{});meSaved();
+}
+$("meGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setAvEmoji(b.dataset.emoji)};
+emojiField($("meEmojiAny"),$("meGrid"),setAvEmoji);
+$("meNoEmoji").onclick=()=>{const p=editing();if(p){delete p.photo;delete p.emoji;meSaved()}};
 $("meFile").onchange=async()=>{
   const f=$("meFile").files[0];$("meFile").value="";if(!f)return;
   try{
@@ -825,12 +853,13 @@ $("meFile").onchange=async()=>{
     ensureMe().photo=c.toDataURL("image/jpeg",.82);meSaved();
   }catch(_){status("Couldn't read that photo. Try a JPEG or PNG.",true)}
 };
+// (a tap on something a panel just redrew has no parent any more; that's still inside)
 document.addEventListener("click",e=>{if(e.target.isConnected&&!e.target.closest("#picker,[data-act=pickwho]"))closePicker()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("picker").hidden){closePicker()}});
-addEventListener("scroll",closePicker,{passive:true});addEventListener("resize",closePicker);
-// (a tap on something the panel just redrew has no parent any more; that's still inside)
-document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#meBar"))meOpen(false)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mePop").hidden){meOpen(false);$("meBtn")?.focus()}});
+document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#picker,[data-act=pickwho]"))meClose()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  if(!$("picker").hidden){const t=pickFor;closePicker();whoBtn(t)?.focus()}
+  else if(!$("mePop").hidden)meClose()?.focus()});
+addEventListener("scroll",()=>{closePicker();placeMe()},{passive:true});addEventListener("resize",()=>{closePicker();placeMe()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
 // Days outside the range are kept, not deleted, so widening the range again brings back their dishes.
