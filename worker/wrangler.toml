@@ -1,0 +1,6 @@
+# The Worker that runs letsplan.link: trip links with previews, everything else passed through to GitHub Pages
+name = "lets-eat"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = false
+routes = [{ pattern = "letsplan.link", custom_domain = true }]
