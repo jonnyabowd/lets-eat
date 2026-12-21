@@ -41,15 +41,23 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .av{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:hsl(var(--ah,152) 38% 58%);color:hsl(var(--ah,152) 38% 12%);font:600 11px/1 Rubik,system-ui,sans-serif;object-fit:cover;overflow:hidden;user-select:none}
 .av.md{width:32px;height:32px;font-size:14px}
 .av.lg{width:56px;height:56px;font-size:24px}
-/* your avatar sits at the right of the title row; an outline person until you set one up */
-header .me{position:absolute;right:0;top:0;height:48px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--mute)}
-header .me .stack{display:flex;align-items:center}
-header .me .stack>*{box-shadow:0 0 0 2px var(--band)}
+/* everyone's avatars stack at the right of the title row, the selected person on top. Tapping the
+   stack spreads it out to pick who you're adding as; the empty circle adds someone. */
+header .me{position:absolute;right:0;top:0;height:48px;display:flex;align-items:center;z-index:6}
+header .me .stack{display:flex;align-items:center;padding:0;border:1px solid transparent;border-radius:999px;transition:padding .2s,background-color .2s,border-color .2s}
+header .me.open .stack{padding:4px;background:var(--bg);border-color:var(--line);box-shadow:0 8px 24px var(--shade);max-width:calc(100vw - 28px);overflow-x:auto}
+header .me .pp{position:relative;flex:none;display:grid;place-items:center;padding:0;border:0;background:none;border-radius:50%;color:var(--mute);transition:margin .2s}
+header .me .stack>*{border-radius:50%;box-shadow:0 0 0 2px var(--band)}
+header .me.open .stack>*{box-shadow:0 0 0 2px var(--bg)}
 header .me .stack>*+*{margin-left:-8px}
-header .me .more{background:var(--card);color:var(--mute);font-size:12px}
-header .me .noone{flex:none;box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+header .me.open .stack>*+*{margin-left:6px}
+header .me:not(.open) .extra,header .me:not(.open) .add.later,header .me.open .more{display:none}
+header .me.open .pp[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+header .me .more{position:relative;background:var(--card);color:var(--mute);font-size:12px}
+header .me .noone{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
 header .me .noone .ic{width:16px;height:16px}
-@media(hover:hover){header .me:hover .noone{border-color:var(--mute)}}
+@media(hover:hover){header .me .pp:hover .noone{border-color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){header .me .stack,header .me .pp{transition:none}}
 .mepop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;width:min(320px,calc(100vw - 28px));display:flex;flex-direction:column;gap:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
 .mepop[hidden]{display:none}
 .mepop h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
@@ -62,10 +70,6 @@ header .me .noone .ic{width:16px;height:16px}
 .meletter label{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;font-weight:500;color:var(--mute)}
 .meletter input{max-width:64px;text-align:center}
 .meletter[hidden],.mepeople[hidden],.mephoto .link[hidden]{display:none}
-#mePeople{display:flex;flex-wrap:wrap;gap:8px}
-#mePeople button{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:500}
-#mePeople button[aria-pressed=true]{border-color:var(--acc)}
-#mePeople .ic{width:12px;height:12px;margin:0 4px}
 #meColors button{background:hsl(var(--sh) var(--s) 58%) padding-box}
 /* emoji picker: a small panel under the title */
 .emojis{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:min(352px,calc(100vw - 28px));max-height:min(540px,80vh);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px var(--shade)}
@@ -327,12 +331,11 @@ ol.steps li,ul.eq li{margin:3px 0}
             <label class="custom"><span>Custom</span><input type="range" id="hue" min="0" max="359" step="1" aria-label="Custom theme colour"></label></div>
           <div class="fonts" id="fonts" role="group" aria-label="Title font"></div>
         </div>
-        <button class="me" id="meBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mePop" aria-label="Your avatar"></button>
-        <div class="mepop" id="mePop" role="dialog" aria-label="Your avatar" hidden>
+        <div class="me" id="meBar" role="group" aria-label="People on this trip"></div>
+        <div class="mepop" id="mePop" role="dialog" aria-label="Edit avatar" hidden>
           <div class="mehead"><span id="mePreview"></span><input id="meName" autocomplete="off" placeholder="Your name" aria-label="Your name" enterkeyhint="done"></div>
           <div class="mephoto"><label class="btn" for="meFile">Upload photo</label><input type="file" id="meFile" accept="image/*" hidden><button class="link" id="meNoPhoto" type="button" hidden>Use a letter instead</button></div>
           <div class="meletter" id="meLetterBox"><label><span>Letter</span><input id="meLetter" maxlength="2" autocomplete="off" aria-label="Avatar letter"></label><div class="swatches" id="meColors" role="group" aria-label="Avatar colour"></div></div>
-          <div class="mepeople" id="mePeopleBox"><h4>On this trip</h4><div id="mePeople"></div></div>
         </div>
       </div>
       <input class="title" id="title" aria-label="Trip name" placeholder="Enter trip name" enterkeyhint="done">
@@ -737,14 +740,15 @@ function cycleStop(){clearInterval(cycler);cycler=null}
 $("fonts").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;cycleStop();plan.font=b.dataset.font===FONTS[0][0]?undefined:b.dataset.font;showFont();commit(true)};
 document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
 
-// --- You: tap the avatar at the right of the title to set your name and a photo or a letter and colour.
-// Your edits update the plan straight away, so your avatar shows next to the dishes you add.
+// --- People: everyone's avatars stack at the right of the title, the person you're adding as on top.
+// Tap the stack to spread it out, then tap someone to add dishes as them (handy for adding for a friend).
+// Tap the selected person again to edit their name, photo or letter; the empty circle adds someone new.
+let meWide=false,meBefore=null;
 function showMe(){
-  const p=me();
-  // everyone on the trip, overlapped; the empty circle on the end is how you add yourself
-  const all=plan.people||[],shown=all.slice(0,5),more=all.length-shown.length;
-  $("meBtn").innerHTML=`<span class="stack">${shown.map(o=>avatar(o,"md")).join("")}${more>0?`<span class="av md more">+${more}</span>`:""}${p?"":`<span class="noone">${ICON.person}</span>`}</span>`;
-  $("meBtn").setAttribute("aria-label",(all.length?`On this trip: ${all.map(o=>o.name||"no name").join(", ")}. `:"")+(p?"Change your avatar":"Add yourself"));
+  const p=me(),all=plan.people||[];
+  const order=p?[p,...all.filter(o=>o!==p)]:all;// selected first, drawn on top
+  $("meBar").classList.toggle("open",meWide);
+  $("meBar").innerHTML=`<div class="stack">${order.map((o,i)=>`<button type="button" class="pp${i>=5?" extra":""}" data-who="${esc(o.id)}" aria-pressed="${o===p}" style="z-index:${order.length-i+1}" aria-label="${esc(o.name||"No name")}${o===p?" (selected; tap to edit)":""}">${avatar(o,"md")}</button>`).join("")}${order.length>5?`<span class="av md more" style="z-index:0">+${order.length-5}</span>`:""}<button type="button" class="pp add${p?" later":""}" data-who="new" style="z-index:0" aria-label="${p?"Add someone":"Add yourself"}"><span class="noone">${ICON.person}</span></button></div>`;
   if($("mePop").hidden)return;
   $("mePreview").innerHTML=p?avatar(p,"lg"):`<span class="av lg" style="--ah:${hueNow()}">${ICON.person}</span>`;
   if(document.activeElement!==$("meName"))$("meName").value=p?.name||"";
@@ -754,24 +758,34 @@ function showMe(){
   $("meNoPhoto").hidden=!photo;$("meLetterBox").hidden=photo;
   if(!$("meColors").children.length)$("meColors").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   $("meColors").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",!!p&&+b.dataset.hue===+p.hue));
-  const others=(plan.people||[]);
-  $("mePeopleBox").hidden=!others.length;
-  $("mePeople").innerHTML=others.map(o=>`<button type="button" data-who="${esc(o.id)}" aria-pressed="${o.id===meId}">${avatar(o)}${esc(o.name||"No name")}</button>`).join("")
-    +(p?`<button type="button" data-who="">${ICON.plus}Someone new</button>`:"");
 }
+const meWiden=on=>{meWide=on;$("meBar").classList.toggle("open",on)};
+const rememberMe=()=>{try{meId?localStorage.setItem(meKey(),meId):localStorage.removeItem(meKey())}catch(_){}};
 function meOpen(on){
-  $("mePop").hidden=!on;$("meBtn").setAttribute("aria-expanded",on);
-  if(on){emojiOpen(false);showMe();if(!me())$("meName").focus()}
+  $("mePop").hidden=!on;
+  if(on){emojiOpen(false);meWiden(false);showMe();if(!me())$("meName").focus();return}
+  // backing out of "add someone" without typing anything goes back to who was selected
+  if(!me()&&meBefore){meId=meBefore;rememberMe()}
+  meBefore=null;showMe();
 }
-// the first edit makes your person, with a random theme colour
+// the first edit makes the new person, with a random theme colour
 function ensureMe(){
   let p=me();if(p)return p;
   p={id:uid(),name:"",hue:THEMES[Math.floor(Math.random()*THEMES.length)][1]};
-  (plan.people||(plan.people=[])).push(p);meId=p.id;try{localStorage.setItem(meKey(),meId)}catch(_){}
+  (plan.people||(plan.people=[])).push(p);meId=p.id;meBefore=null;rememberMe();
   return p;
 }
 const meSaved=()=>{showMe();commit()};
-$("meBtn").onclick=e=>{e.stopPropagation();meOpen($("mePop").hidden)};
+$("meBar").onclick=e=>{
+  e.stopPropagation();
+  const b=e.target.closest("[data-who]");
+  if(!b){meWiden(!meWide);return}
+  const who=b.dataset.who;
+  if(who==="new"){meBefore=meId;meId=null;meOpen(true);return}
+  if(!meWide){meWiden(true);return}
+  if(who===meId){meOpen(true);return}// already selected: edit them
+  meId=who;rememberMe();showMe();requestAnimationFrame(()=>meWiden(false));// tuck back in, new pick on top
+};
 $("meName").oninput=()=>{ensureMe().name=$("meName").value.trim().slice(0,40);showMe()};
 $("meName").onchange=meSaved;
 $("meName").onkeydown=e=>{if(e.key==="Enter")$("meName").blur()};
@@ -788,14 +802,11 @@ $("meFile").onchange=async()=>{
     ensureMe().photo=c.toDataURL("image/jpeg",.82);meSaved();
   }catch(_){status("Couldn't read that photo. Try a JPEG or PNG.",true)}
 };
-$("mePeople").onclick=e=>{
-  const b=e.target.closest("[data-who]");if(!b)return;
-  meId=b.dataset.who||null;try{meId?localStorage.setItem(meKey(),meId):localStorage.removeItem(meKey())}catch(_){}
-  showMe();if(!meId)$("meName").focus();
-};
+document.addEventListener("click",e=>{if(meWide&&e.target.isConnected&&!e.target.closest("#meBar"))meWiden(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&meWide){meWiden(false);$("meBar").querySelector(".pp")?.focus()}});
 // (a tap on something the panel just redrew has no parent any more; that's still inside)
-document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#meBtn"))meOpen(false)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mePop").hidden){meOpen(false);$("meBtn").focus()}});
+document.addEventListener("click",e=>{if(!$("mePop").hidden&&e.target.isConnected&&!e.target.closest("#mePop,#meBar"))meOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mePop").hidden){meOpen(false);$("meBar").querySelector(".pp")?.focus()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
 // Days outside the range are kept, not deleted, so widening the range again brings back their dishes.
