@@ -66,7 +66,7 @@ async function tripPage(url, id) {
   const desc = [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ")
     + (s.dates ? ". " : "") + "What should we eat? Add what you're bringing.";
   // the version makes apps fetch a new image once the totals change
-  const v = ["3", s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
+  const v = ["4", s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
   const img = `${url.origin}/og/${id}.png?v=${await hash(v)}`;
   const set = { "og:title": "What should we eat?", "og:description": desc, "og:image": img, "og:image:alt": title, "description": desc };
   const meta = { element(el) { const k = el.getAttribute("property") || el.getAttribute("name"); if (k in set) el.setAttribute("content", set[k]); } };
@@ -99,12 +99,12 @@ async function tripImage(req, ctx, id) {
       <div style="display:flex;font-family:'Disp';font-size:${Math.round(88 * dz)}px;line-height:1;color:${c(93)}">${n}</div>
       <div style="display:flex;margin-top:8px;font-size:30px;color:${c(64)}">${n === 1 ? w : w + "s"}</div></div>`;
   const html = `<div style="display:flex;flex-direction:column;width:1200px;height:630px;padding:64px 72px 64px;background:${c(7)};color:${c(93)};font-family:'Rubik'">
-    <div style="display:flex;flex:1;align-items:center;padding-bottom:40px">
-      <div style="display:flex;flex:none;font-size:150px;line-height:1;margin-right:40px">${esc(emoji)}</div>
-      <div style="display:flex;flex-direction:column;flex:1">
-        <div style="display:flex;font-family:'Disp';font-size:${tsize}px;line-height:1.08">${esc(title)}</div>
-        ${s.dates ? `<div style="display:flex;margin-top:12px;font-size:40px;color:${c(64)}">${esc(s.dates)}</div>` : ""}
+    <div style="display:flex;flex:1;flex-direction:column;justify-content:center;padding-bottom:40px">
+      <div style="display:flex;align-items:center">
+        <div style="display:flex;flex:none;width:120px;height:120px;align-items:center;justify-content:center;font-size:120px;line-height:1;margin-right:36px">${esc(emoji)}</div>
+        <div style="display:flex;flex:1;font-family:'Disp';font-size:${tsize}px;line-height:1.08">${esc(title)}</div>
       </div>
+      ${s.dates ? `<div style="display:flex;margin:12px 0 0 156px;font-size:40px;color:${c(64)}">${esc(s.dates)}</div>` : ""}
     </div>
     <div style="display:flex">${stat(s.days, "day")}<div style="display:flex;width:20px"></div>${stat(s.meals, "meal")}<div style="display:flex;width:20px"></div>${stat(s.items, "item")}</div>
   </div>`;
