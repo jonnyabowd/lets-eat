@@ -58,6 +58,7 @@ header .plate{position:relative;top:-.1em;font:inherit;font-size:calc(.75em / va
 .picker[hidden]{display:none}
 .picker .av,.picker .noone{width:44px;height:44px;font-size:18px}
 .picker .noone .ic{width:20px;height:20px}
+.noone.x .ic{transform:rotate(45deg)}
 .picker .av.emo{font-size:26px}
 .picker .pp[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 @keyframes pickin{from{opacity:0;transform:scale(.92)}}
@@ -797,7 +798,8 @@ function openPicker(anchor,sel,target){
   const all=plan.people||[],cur=person(sel),order=cur?[cur,...all.filter(o=>o!==cur)]:all;
   const pk=$("picker");pickFor=target;
   pk.innerHTML=order.map(o=>`<button type="button" class="pp" data-who="${esc(o.id)}" aria-pressed="${o===cur}" aria-label="${esc(o.name||"No name")}${o===cur?" (selected; tap to edit)":""}" title="${esc(o.name||"")}">${avatar(o)}</button>`).join("")
-    +`<button type="button" class="pp" data-who="new" aria-label="Add someone"><span class="noone">${ICON.plus}</span></button>`;
+    +`<button type="button" class="pp" data-who="new" aria-label="Add someone"><span class="noone">${ICON.plus}</span></button>`
+    +`<button type="button" class="pp" data-who="close" aria-label="Close"><span class="noone x">${ICON.plus}</span></button>`;
   pk.hidden=false;
   const a=anchor.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight,pad=8;
   pk.style.left=Math.max(pad,Math.min(a.left-7,innerWidth-w-pad))+"px";pk.style.top=Math.max(pad,a.top+a.height/2-h/2)+"px";
@@ -836,6 +838,7 @@ $("picker").onclick=e=>{
   e.stopPropagation();
   const b=e.target.closest("[data-who]");if(!b||!pickFor)return;
   const who=b.dataset.who,t=pickFor,x=dishOf(t);closePicker();
+  if(who==="close"){whoBtn(t)?.focus();return}
   if(who==="new"){meOpen(null,t);return}
   if(x&&x.who===who){meId=who;rememberMe();meOpen(who,t);return}// already on the dish: edit them
   meId=who;rememberMe();if(x){x.who=who;commit()}
