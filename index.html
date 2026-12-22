@@ -291,9 +291,7 @@ ol.steps li,ul.eq li{margin:3px 0}
 .totals{position:relative;padding:22px 0 36px}
 .totals::before{content:"";position:absolute;left:50%;top:0;width:100vw;height:1px;transform:translateX(-50%);background:var(--line)}
 .totals[hidden]{display:none}
-.quote{margin:0;padding:0 0 40px;text-align:center;font-size:12px;line-height:1.5;color:var(--mute)}
-.quote p{margin:0}
-.quote cite{display:block;margin-top:2px;font-style:normal}
+.quote{margin:0;padding:0 0 40px;text-align:center;font-size:13px;font-style:italic;line-height:1.5;color:var(--mute)}
 .totals[hidden]+.quote{padding-top:48px}
 .totals .trip{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
 .totals .trip>div{flex:1;min-width:0}
@@ -431,7 +429,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
   <footer class="totals" id="totals" hidden><div class="trip"><button class="plate2" id="emojiBtn2" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-controls="emojiPop">🍽️</button><div><b id="tripName"></b><span class="sub" id="sub"></span></div><button class="share" id="share" type="button" hidden></button></div><div class="stats" id="stats"></div></footer>
-  <blockquote class="quote"><p>“Tell me what you eat, and I will tell you what you are.”</p><cite>— Aphorism IV, <i lang="fr">Physiologie du goût</i></cite></blockquote>
+  <p class="quote">Food is better with people you love</p>
 </main>
 <script>
 {
