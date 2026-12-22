@@ -293,6 +293,9 @@ ol.steps li,ul.eq li{margin:3px 0}
 .totals[hidden]{display:none}
 .totals .trip{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
 .totals .trip>div{flex:1;min-width:0}
+.totals .plate2{flex:none;margin-right:-2px;padding:0;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;font-size:24px;line-height:1;color:inherit;cursor:pointer}
+@media(hover:hover){.totals .plate2:hover{background:var(--hov)}}
+.emojis.fixed{position:fixed}
 .totals .trip b{display:block;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .totals .trip .sub{display:block;margin-top:2px}
 .share{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;font-size:12px}
@@ -423,7 +426,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   </div>
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
-  <footer class="totals" id="totals" hidden><div class="trip"><div><b id="tripName"></b><span class="sub" id="sub"></span></div><button class="share" id="share" type="button" hidden></button></div><div class="stats" id="stats"></div></footer>
+  <footer class="totals" id="totals" hidden><div class="trip"><button class="plate2" id="emojiBtn2" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-controls="emojiPop">🍽️</button><div><b id="tripName"></b><span class="sub" id="sub"></span></div><button class="share" id="share" type="button" hidden></button></div><div class="stats" id="stats"></div></footer>
 </main>
 <script>
 {
@@ -569,7 +572,7 @@ addEventListener("resize",fitEmpty);
 document.fonts?.ready.then(fitEmpty);
 
 function showEmoji(){
-  const e=plan.emoji||PLATE;$("emojiBtn").textContent=e;
+  const e=plan.emoji||PLATE;$("emojiBtn").textContent=e;$("emojiBtn2").textContent=e;
   $("fav").href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${esc(e)}</text></svg>`);
 }
 
@@ -734,25 +737,37 @@ $("zoom").onclick=e=>{
 $("title").onchange=()=>{plan.title=$("title").value.trim();if(plan.title)cycleStop();renderTotals();commit(true)};
 
 // --- Emoji picker: tap the title's emoji to choose another; the plate is the default
-function emojiOpen(on){
-  $("emojiPop").hidden=!on;$("emojiBtn").setAttribute("aria-expanded",on);
+let emojiFrom="emojiBtn";
+function emojiOpen(on,from){
+  if(from)emojiFrom=from;
+  const pop=$("emojiPop");pop.hidden=!on;
+  for(const id of ["emojiBtn","emojiBtn2"])$(id).setAttribute("aria-expanded",on&&id===emojiFrom);
+  pop.classList.toggle("fixed",on&&emojiFrom==="emojiBtn2");if(!pop.classList.contains("fixed"))pop.style.left=pop.style.top="";
   if(!on)return;
   meClose();closePicker();
   loadFonts(FONTS.map(f=>f[0]));
   $("emojiGrid").innerHTML=gridHTML(EMOJIS,plan.emoji||PLATE);
   $("emojiAny").value="";
+  placeEmoji();
   $("emojiGrid").querySelector('[aria-pressed="true"]')?.focus()||$("emojiGrid").querySelector("button")?.focus();
+}
+// From the bottom emoji the panel sits above (or below) it, like the avatar panel
+function placeEmoji(){
+  const pop=$("emojiPop");if(pop.hidden||!pop.classList.contains("fixed"))return;
+  const r=$("emojiBtn2").getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,pad=8,below=innerHeight-r.bottom-8-pad,above=r.top-8-pad;
+  const top=h<=above?r.top-8-h:h<=below?r.bottom+8:above>=below?pad:innerHeight-h-pad;
+  pop.style.left=Math.max(pad,Math.min(r.left,innerWidth-w-pad))+"px";pop.style.top=Math.max(pad,top)+"px";
 }
 const gridHTML=(cats,cur)=>cats.map(([n,list])=>`<h4>${n}</h4><div class="grid">${list.map(e=>`<button type="button" data-emoji="${e}" aria-label="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`).join("");
 function setEmoji(e){
-  plan.emoji=e===PLATE?"":e;showEmoji();emojiOpen(false);$("emojiBtn").focus();commit(true);
+  plan.emoji=e===PLATE?"":e;showEmoji();emojiOpen(false);$(emojiFrom).focus();commit(true);
 }
 // First emoji in whatever was typed (an emoji can be several characters long)
 function firstEmoji(t){
   const parts=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter().segment(t)].map(x=>x.segment):Array.from(t);
   return parts.find(g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g));
 }
-$("emojiBtn").onclick=e=>{e.stopPropagation();emojiOpen($("emojiPop").hidden)};
+for(const id of ["emojiBtn","emojiBtn2"])$(id).onclick=e=>{e.stopPropagation();const same=emojiFrom===id;emojiOpen($("emojiPop").hidden||!same,id)};
 $("emojiGrid").onclick=e=>{const b=e.target.closest("[data-emoji]");if(b)setEmoji(b.dataset.emoji)};
 // The field takes a real emoji (keyboard, paste, predictive text) or a word that filters the grid
 // (shared by the trip's emoji and the avatar panel)
@@ -772,7 +787,7 @@ function emojiField(inp,g,pick){
 }
 emojiField($("emojiAny"),$("emojiGrid"),setEmoji);
 // Changes save as they're made; Close just closes the panel
-$("emojiSave").onclick=()=>{emojiOpen(false);$("emojiBtn").focus()};
+$("emojiSave").onclick=()=>{emojiOpen(false);$(emojiFrom).focus()};
 
 // --- Theme: the whole palette is one hue at fixed lightness steps, so a theme is just a hue.
 // The colour, light/dark mode and title font are each person's own: this browser keeps them per trip,
@@ -836,7 +851,7 @@ function cycleStart(){
 }
 function cycleStop(){clearInterval(cycler);cycler=null}
 $("fonts").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;cycleStop();look.font=b.dataset.font;showFont();saveLook()};
-document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn"))emojiOpen(false)});
+document.addEventListener("click",e=>{if(!$("emojiPop").hidden&&!e.target.closest("#emojiPop,#emojiBtn,#emojiBtn2"))emojiOpen(false)});
 
 // --- People: every dish shows who it's from: their avatar, or an empty circle until someone's set up.
 // Tap it for the switcher: tap someone to credit the dish to them, tap the person already on it to edit
@@ -1012,8 +1027,8 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
   if(!$("crop").hidden)cropClose();
   else if(!$("picker").hidden){const t=pickFor;closePicker();whoBtn(t)?.focus()}
   else if(!$("mePop").hidden)meClose()?.focus()});
-addEventListener("scroll",()=>{closePicker();placeMe()},{passive:true});addEventListener("resize",()=>{closePicker();placeMe()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$("emojiBtn").focus()}});
+addEventListener("scroll",()=>{closePicker();placeMe();placeEmoji()},{passive:true});addEventListener("resize",()=>{closePicker();placeMe();placeEmoji()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("emojiPop").hidden){emojiOpen(false);$(emojiFrom).focus()}});
 // --- Date range: the start and end pickers decide which days the timeline shows.
 // Days outside the range are kept, not deleted, so widening the range again brings back their dishes.
 const MAXDAYS=31;
