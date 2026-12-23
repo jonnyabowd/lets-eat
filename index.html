@@ -288,7 +288,7 @@ ol.steps,ul.eq{margin:0;padding:2px 0 8px 52px;font-size:16px}
 ol.steps li,ul.eq li{margin:3px 0}
 .empty{color:var(--mute);font-style:italic;font-size:16px;padding:4px 0 4px 36px}
 .add{margin:2px 0 6px 28px}
-.totals{position:relative;padding:22px 0 56px}
+.totals{position:relative;padding:22px 0 calc(16px + env(safe-area-inset-bottom))}
 .totals::before{content:"";position:absolute;left:50%;top:0;width:100vw;height:1px;transform:translateX(-50%);background:var(--line)}
 .totals[hidden]{display:none}
 .totals .trip{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
