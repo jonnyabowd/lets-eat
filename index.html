@@ -288,11 +288,9 @@ ol.steps,ul.eq{margin:0;padding:2px 0 8px 52px;font-size:16px}
 ol.steps li,ul.eq li{margin:3px 0}
 .empty{color:var(--mute);font-style:italic;font-size:16px;padding:4px 0 4px 36px}
 .add{margin:2px 0 6px 28px}
-.totals{position:relative;padding:22px 0 20px}
+.totals{position:relative;padding:22px 0 56px}
 .totals::before{content:"";position:absolute;left:50%;top:0;width:100vw;height:1px;transform:translateX(-50%);background:var(--line)}
 .totals[hidden]{display:none}
-.quote{margin:0;padding:0 0 24px;text-align:center;font-size:13px;font-style:italic;line-height:1.5;color:var(--mute)}
-.totals[hidden]+.quote{padding-top:32px}
 .totals .trip{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:16px;font-weight:500}
 .totals .trip>div{flex:1;min-width:0}
 .totals .plate2{flex:none;margin:0 -11px 0 -6px;padding:0;width:48px;height:48px;border:0;border-radius:12px;background:none;font-size:34px;line-height:1;color:inherit;cursor:pointer}
@@ -429,7 +427,6 @@ ol.steps li,ul.eq li{margin:3px 0}
   <div class="sync" id="sync" hidden></div>
   <div id="tree"></div>
   <footer class="totals" id="totals" hidden><div class="trip"><button class="plate2" id="emojiBtn2" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-controls="emojiPop">🍽️</button><div><b id="tripName"></b><span class="sub" id="sub"></span></div><button class="share" id="share" type="button" hidden></button></div><div class="stats" id="stats"></div></footer>
-  <p class="quote">Food tastes better with people you love…</p>
 </main>
 <script>
 {
