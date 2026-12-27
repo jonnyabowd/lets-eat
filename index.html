@@ -33,6 +33,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Let's Eat: plan the food for your trip, together">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" id="touchIcon" href="/icon.png">
+<link rel="manifest" id="manifest" href="/manifest.webmanifest">
 <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🍽️%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -571,8 +573,23 @@ function fitEmpty(){const f=document.querySelector(".first");if(!f)return;const 
 addEventListener("resize",fitEmpty);
 document.fonts?.ready.then(fitEmpty);
 
+// Adding the page to the Home Screen uses the trip's emoji on your theme's colour, named after the trip
+// (drawn by the letsplan.link worker). Waits a moment so dragging the colour slider doesn't refetch.
+let iconTimer;
+function homeIcon(){
+  if(!ONSITE)return;
+  clearTimeout(iconTimer);iconTimer=setTimeout(()=>{
+    const q=new URLSearchParams(),h=hueNow(),e=plan.emoji||PLATE;
+    if(e!==PLATE)q.set("e",e);if(h!==GREEN)q.set("h",h);if((look.mode||plan.mode)==="light")q.set("m","l");
+    const icon="/icon.png"+(q.size?"?"+q:"");
+    if(planId){q.set("t",planId);if(plan.title)q.set("n",plan.title.slice(0,40))}
+    const man="/manifest.webmanifest"+(q.size?"?"+q:"");
+    if($("touchIcon").getAttribute("href")!==icon)$("touchIcon").setAttribute("href",icon);
+    if($("manifest").getAttribute("href")!==man)$("manifest").setAttribute("href",man);
+  },400);
+}
 function showEmoji(){
-  const e=plan.emoji||PLATE;$("emojiBtn").textContent=e;$("emojiBtn2").textContent=e;
+  const e=plan.emoji||PLATE;$("emojiBtn").textContent=e;$("emojiBtn2").textContent=e;homeIcon();
   $("fav").href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${esc(e)}</text></svg>`);
 }
 
@@ -602,7 +619,7 @@ function renderTotals(){
   const all=days.flatMap(d=>d.meals.flatMap(m=>m.dishes));
   $("sub").textContent=a?fmtDate(a)+(b!==a?" to "+fmtDate(b):""):"";
   $("totals").hidden=!days.length;
-  $("tripName").textContent=plan.title||"";
+  $("tripName").textContent=plan.title||"";homeIcon();
   $("share").hidden=!planId;
   $("stats").innerHTML=[[days.length,"day"],[days.reduce((n,d)=>n+onMeals(d).length,0),"meal"],[all.length,"item"]].map(([n,w,pl])=>`<div class="stat"><b>${n}</b><span>${n===1?w:pl||w+"s"}</span></div>`).join("");
 }
@@ -804,6 +821,7 @@ function showTheme(){
   const h=hueNow(),light=(look.mode||plan.mode)==="light";document.documentElement.style.setProperty("--h",h);
   document.documentElement.classList.toggle("light",light);
   $("themeColor").content=`hsl(${h} 38% ${light?89:11}%)`;// browser bars match the header
+  homeIcon();
   if(!$("swatches").children.length)$("swatches").innerHTML=THEMES.map(([n,v])=>`<button type="button" data-hue="${v}" style="--sh:${v}" aria-label="${n}" title="${n}"></button>`).join("");
   let preset=false;
   $("swatches").querySelectorAll("button").forEach(b=>{const on=+b.dataset.hue===h;preset||=on;b.setAttribute("aria-pressed",on)});

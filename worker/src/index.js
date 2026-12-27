@@ -1,6 +1,8 @@
 // letsplan.link: share links with a preview made from the trip, and the app itself.
 //   /t/<id>      the app opened on that trip, carrying the trip's own preview tags
 //   /og/<id>.png the preview image: trip name, dates and the days, meals and items totals
+//   /icon.png    the Home Screen icon: an emoji on the theme's colour (?e=emoji&h=hue&m=l for light&s=size)
+//   /manifest.webmanifest  names the Home Screen icon after the trip and opens it on the trip
 //   anything else is passed through to the app on GitHub Pages, so it still deploys from main
 import { ImageResponse, loadGoogleFont } from "workers-og";
 
@@ -18,6 +20,8 @@ export default {
     let m;
     if ((m = url.pathname.match(/^\/t\/([a-z0-9]+)\/?$/))) return tripPage(url, m[1]);
     if ((m = url.pathname.match(/^\/og\/([a-z0-9]+)\.png$/))) return tripImage(req, ctx, m[1]);
+    if (url.pathname === "/icon.png") return icon(req, ctx, url);
+    if (url.pathname === "/manifest.webmanifest") return manifest(url);
     return fetch(ORIGIN + url.pathname + url.search, { headers: req.headers, method: req.method });
   },
 };
@@ -74,7 +78,17 @@ async function tripPage(url, id) {
     .on("head", { element(el) { el.prepend('<base href="/">', { html: true }); el.append(`<meta property="og:url" content="${esc(url.origin + url.pathname)}">`, { html: true }); } })
     .on("title", { element(el) { el.setInnerContent(title); } })
     .on("meta[property^='og:'], meta[name='description']", meta)
+    .on("link#touchIcon", { element(el) { const q = iconQuery(str(p.emoji), hueOf(p.hue), p.mode === "light"); el.setAttribute("href", "/icon.png" + (q.size ? "?" + q : "")); } })
+    .on("link#manifest", { element(el) { const q = iconQuery(str(p.emoji), hueOf(p.hue), p.mode === "light"); q.set("t", id); if (s.title) q.set("n", s.title); el.setAttribute("href", "/manifest.webmanifest?" + q); } })
     .transform(new Response(app.body, { status: 200, headers: page(app.headers) }));
+}
+// The Home Screen icon and manifest links, for a trip's emoji and colour (the app keeps them up to date)
+function iconQuery(emoji, h, light) {
+  const q = new URLSearchParams();
+  if (emoji && emoji !== "🍽️") q.set("e", emoji);
+  if (h !== 152) q.set("h", h);
+  if (light) q.set("m", "l");
+  return q;
 }
 const page = h => { const o = new Headers(h); o.set("Content-Type", "text/html; charset=utf-8"); o.set("Cache-Control", "public, max-age=60"); o.delete("Content-Length"); return o; };
 
@@ -89,7 +103,7 @@ async function tripImage(req, ctx, id) {
   const p = await getPlan(id);
   if (!p) return fetch(ORIGIN + "/og.png");
   const s = summary(p);
-  const h = Number.isFinite(+p.hue) && p.hue !== null && p.hue !== "" ? ((+p.hue % 360) + 360) % 360 : 152;
+  const h = hueOf(p.hue);
   const font = Object.hasOwn(FONTS, p.font) ? p.font : "Jockey One", dz = FONTS[font];
   const emoji = str(p.emoji) || "🍽️";
   const c = l => `hsl(${h}, 38%, ${l}%)`;
@@ -120,4 +134,44 @@ async function tripImage(req, ctx, id) {
   const out = new Response(res.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
   ctx.waitUntil(cache.put(req, out.clone()));
   return out;
+}
+
+const hueOf = v => (v !== null && v !== "" && Number.isFinite(+v) ? Math.round(((+v % 360) + 360) % 360) : 152);
+// One emoji (a few code points at most: flags, skin tones, joined emoji)
+const emojiOf = v => { const e = String(v || "").slice(0, 16); return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(e) ? e : "🍽️"; };
+
+// iOS rounds the corners itself, and Android crops to its own shape: the emoji sits well inside the middle
+async function icon(req, ctx, url) {
+  const cache = caches.default, hit = await cache.match(req);
+  if (hit) return hit;
+  const q = url.searchParams;
+  const size = [180, 192, 512].includes(+q.get("s")) ? +q.get("s") : 180;
+  const h = hueOf(q.get("h")), light = q.get("m") === "l";
+  const e = Math.round(size * .58);
+  const html = `<div style="display:flex;width:${size}px;height:${size}px;align-items:center;justify-content:center;background:hsl(${h}, 38%, ${light ? 89 : 11}%)">
+    <div style="display:flex;width:${e}px;height:${e}px;align-items:center;justify-content:center;font-size:${e}px;line-height:1">${esc(emojiOf(q.get("e")))}</div></div>`;
+  const res = new ImageResponse(html, { width: size, height: size, emoji: "twemoji" });
+  const out = new Response(res.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800" } });
+  ctx.waitUntil(cache.put(req, out.clone()));
+  return out;
+}
+
+// Adding a trip to the Home Screen names the icon after the trip and opens that trip. It opens in the
+// browser rather than as a separate app, so it keeps who you are and your theme from the browser.
+function manifest(url) {
+  const q = url.searchParams, id = ID.test(q.get("t") || "") ? q.get("t") : "";
+  const name = str(q.get("n")).slice(0, 40) || "Let's Eat";
+  const iq = iconQuery(emojiOf(q.get("e")), hueOf(q.get("h")), q.get("m") === "l");
+  const src = s => { const x = new URLSearchParams(iq); x.set("s", s); return "/icon.png?" + x; };
+  const bg = `hsl(${hueOf(q.get("h"))} 38% ${q.get("m") === "l" ? 89 : 11}%)`;
+  const body = {
+    name, short_name: name, start_url: id ? "/t/" + id : "/", scope: "/", display: "browser",
+    background_color: bg, theme_color: bg,
+    icons: [
+      { src: src(192), sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: src(512), sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: src(512), sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+  return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=300" } });
 }
