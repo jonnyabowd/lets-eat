@@ -38,15 +38,15 @@
 <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🍽️%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jockey+One&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, calm: a shared plan for a weekend of cooking with friends
    IDEA a threaded outline, like a comment thread: day > meal > dish > ingredients, each branch folds away
    PICTURE the tree itself: thread lines in shades of one green, +/- toggles, one-line summaries when folded
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
-   TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Jockey One for the title and focused headings; sizes on a 4px scale
+   TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Caprasimo for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--disp:"Jockey One";--dz:1;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--disp:"Caprasimo";--dz:.76;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 /* light mode: the same hue with the lightness steps flipped */
 :root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
@@ -838,9 +838,9 @@ $("hue").onchange=()=>setHue(+$("hue").value,true);
 
 // --- Title font: the title, focused headings and stat numbers share one display face.
 // Fonts load from Google Fonts only when needed: the chosen one at start, all six when the picker opens.
-// z evens out their sizes, since some faces run much wider or taller than Jockey One.
-const FONTS=[["Jockey One",1],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Racing Sans One",.8]];
-const fontLoaded=new Set(["Jockey One"]);
+// z evens out their sizes, since some faces run much wider or taller than others.
+const FONTS=[["Caprasimo",.76],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Racing Sans One",.8]];
+const fontLoaded=new Set(["Caprasimo"]);
 function loadFonts(names){
   names=names.filter(n=>!fontLoaded.has(n));if(!names.length)return;names.forEach(n=>fontLoaded.add(n));
   const l=document.createElement("link");l.rel="stylesheet";
