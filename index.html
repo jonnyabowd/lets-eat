@@ -46,7 +46,7 @@
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
    TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Caprasimo for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--disp:"Caprasimo";--dz:.84;--dw:400;--dt:none;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--disp:"Caprasimo";--dz:.84;--dw:400;--dt:none;--dy:0em;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 /* light mode: the same hue with the lightness steps flipped */
 :root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
@@ -64,6 +64,7 @@ header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 cl
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 /* fixed line height, so switching title fonts never moves the page */
 header h1{display:flex;align-items:center;height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);text-transform:var(--dt);letter-spacing:0}
+header .lift{position:relative;top:calc(-1 * var(--dy))}
 header .plate{flex:none;position:relative;top:-1px;font-family:Rubik,sans-serif;font-size:33px;letter-spacing:0;margin:0 .2em 0 -4px;padding:0 4px;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15}
 @media(hover:hover){header .plate:hover{background:var(--hov)}}
 .titlewrap{position:relative}
@@ -386,7 +387,7 @@ ol.steps li,ul.eq li{margin:3px 0}
   <div class="wrap hd">
     <div style="flex:1 1 300px">
       <div class="titlewrap">
-        <h1><button class="plate" id="emojiBtn" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-expanded="false" aria-controls="emojiPop">🍽️</button> Let's Eat</h1>
+        <h1><button class="plate" id="emojiBtn" type="button" aria-label="Change emoji" aria-haspopup="dialog" aria-expanded="false" aria-controls="emojiPop">🍽️</button> <span class="lift">Let's Eat</span></h1>
         <div class="emojis" id="emojiPop" role="dialog" aria-label="Choose an emoji, theme and font" hidden>
           <div id="emojiGrid"></div>
           <div class="any"><input id="emojiAny" autocomplete="off" placeholder="Search or type any emoji" aria-label="Search or type any emoji" enterkeyhint="done"></div>
@@ -842,6 +843,8 @@ $("hue").onchange=()=>setHue(+$("hue").value,true);
 // z evens out their sizes, since some faces run much wider or taller than others.
 // [name, size, weight, all caps]: each is used at its heaviest weight (400 unless given)
 const FONTS=[["Caprasimo",.84],["Jockey One",1.01],["Bagel Fat One",.83],["Pinyon Script",1.2],["Bungee",.72],["Lilita One",.93],["Racing Sans One",.97],["Kavoon",.83],["Rum Raisin",.95],["Sarina",.74],["Courgette",.91],["Coiny",.84],["Amaranth",.91,700],["Kreon",.95,700],["Danfo",.76],["Gluten",.78,900],["Lisu Bosa",.97,900],["Iosevka Charon Mono",.78,700,1]];
+// A few faces sit low in their line: lift them (in em) so they sit level with the rest
+const LIFT={"Jockey One":.06,"Bagel Fat One":.075};
 const fontW=n=>(FONTS.find(x=>x[0]===n)||[])[2]||400;
 const fontLoaded=new Set(["Caprasimo"]);
 function loadFonts(names){
@@ -852,8 +855,8 @@ function loadFonts(names){
 }
 function showFont(){
   const f=FONTS.find(x=>x[0]===fontNow())||FONTS[0];loadFonts([f[0]]);
-  document.documentElement.style.setProperty("--disp",`"${f[0]}"`);document.documentElement.style.setProperty("--dz",f[1]);document.documentElement.style.setProperty("--dw",f[2]||400);document.documentElement.style.setProperty("--dt",f[3]?"uppercase":"none");
-  if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z,w,u])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-weight:${w||400};${u?"text-transform:uppercase;":""}font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
+  document.documentElement.style.setProperty("--disp",`"${f[0]}"`);document.documentElement.style.setProperty("--dz",f[1]);document.documentElement.style.setProperty("--dw",f[2]||400);document.documentElement.style.setProperty("--dt",f[3]?"uppercase":"none");document.documentElement.style.setProperty("--dy",(LIFT[f[0]]||0)+"em");
+  if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z,w,u])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-weight:${w||400};${u?"text-transform:uppercase;":""}${LIFT[n]?`padding-bottom:${LIFT[n]*2}em;`:""}font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
   $("fonts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===f[0]));
 }
 // --- Showroom: until a new trip is named, the colour and title font switch to a random pairing every
