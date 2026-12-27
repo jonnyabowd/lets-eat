@@ -12,7 +12,7 @@ const SUPABASE = "https://gpuvtjaliypasimptsjq.supabase.co";
 const KEY = "sb_publishable__hvl0F2FuC52DLZQ86aTcA_2cNVVmn3";
 const ID = /^[a-z0-9]{1,60}$/;
 // [size, weight], as in the app
-const FONTS = Object.fromEntries([["Caprasimo",.84],["Jockey One",1],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Racing Sans One",.8],["Kavoon",.85],["Rum Raisin",1.1],["Sarina",.6],["Courgette",.91],["Coiny",.74],["Amaranth",.93,700],["Castoro",.85,700],["Danfo",.74],["Gluten",.68,900],["IBM Plex Serif",.82,700],["Iosevka Charon Mono",.76,700],["Kreon",.97,700],["Lisu Bosa",.94,900],["Lusitana",.91,700]].map(([n, z, w]) => [n, [z, w || 400]]));
+const FONTS = Object.fromEntries([["Caprasimo",.84],["Jockey One",1.01],["Bagel Fat One",.83],["Pinyon Script",1.2],["Bungee",.72],["Lilita One",.93],["Racing Sans One",.97],["Kavoon",.83],["Rum Raisin",.95],["Sarina",.74],["Courgette",.91],["Coiny",.84],["Amaranth",.91,700],["Kreon",.95,700],["Danfo",.76],["Gluten",.78,900],["Lisu Bosa",.97,900],["Iosevka Charon Mono",.81,700],["Castoro",.89,700],["IBM Plex Serif",.83,700],["Lusitana",.97,700]].map(([n, z, w]) => [n, [z, w || 400]]));
 const MAXDAYS = 31;
 
 export default {
