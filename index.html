@@ -46,7 +46,7 @@
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
    TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Caprasimo for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--disp:"Caprasimo";--dz:.84;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--disp:"Caprasimo";--dz:.84;--dw:400;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 /* light mode: the same hue with the lightness steps flipped */
 :root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
@@ -63,7 +63,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 /* fixed line height, so switching title fonts never moves the page */
-header h1{display:flex;align-items:center;height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:400;letter-spacing:0}
+header h1{display:flex;align-items:center;height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);letter-spacing:0}
 header .plate{flex:none;position:relative;top:-1px;font-family:Rubik,sans-serif;font-size:33px;letter-spacing:0;margin:0 .2em 0 -4px;padding:0 4px;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15}
 @media(hover:hover){header .plate:hover{background:var(--hov)}}
 .titlewrap{position:relative}
@@ -143,7 +143,7 @@ header .plate{flex:none;position:relative;top:-1px;font-family:Rubik,sans-serif;
 /* theme picker: each swatch is a whole theme, since the palette is one hue with fixed lightness steps */
 .themes{padding:4px 10px 12px;border-top:1px solid var(--line)}
 .themes{padding-top:12px}
-.fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 10px;border-top:1px solid var(--line)}
+.fonts{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:148px;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;border-top:1px solid var(--line)}
 .fonts button{min-height:44px;padding:2px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden}
 .fonts button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .swatches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
@@ -171,7 +171,7 @@ header input.title:focus{border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-family:var(--disp),Rubik,sans-serif;font-size:calc(48px*var(--dz));font-weight:400;letter-spacing:0;line-height:.85;color:var(--ink)}
+.stat b{display:block;font-family:var(--disp),Rubik,sans-serif;font-size:calc(48px*var(--dz));font-weight:var(--dw);letter-spacing:0;line-height:.85;color:var(--ink)}
 .stat span{display:block;margin-top:5px;font-size:12px;line-height:1.3;color:var(--mute)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0}
 /* the divider under the controls runs edge to edge, not just across the column */
@@ -253,7 +253,7 @@ header input.title:focus{border-color:var(--acc)}
 .mealfocus .L1>.row h2{font-size:20px}
 .mealfocus .L2>.row h3{font-size:calc(36px*var(--dz))}
 /* whichever level is in focus also gets the heaviest weight */
-body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:var(--disp),Rubik,sans-serif;font-weight:400;letter-spacing:0}
+body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);letter-spacing:0}
 /* the big day names sit low beside their circle; lift them a quarter of their height */
 body:not(.mealfocus) .L1>.row h2{transform:translateY(-20%)}
 body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-7px)}
@@ -766,6 +766,7 @@ function emojiOpen(on,from){
   $("emojiGrid").innerHTML=gridHTML(EMOJIS,plan.emoji||PLATE);
   $("emojiAny").value="";
   placeEmoji();
+  {const fb=$("fonts").querySelector('[aria-pressed="true"]'),fl=$("fonts");if(fb)fl.scrollTop=fb.offsetTop-fl.offsetTop-12}
   $("emojiGrid").querySelector('[aria-pressed="true"]')?.focus()||$("emojiGrid").querySelector("button")?.focus();
 }
 // From the bottom emoji the panel sits above (or below) it, like the avatar panel
@@ -837,20 +838,22 @@ $("hue").oninput=()=>{cycleStop();setHue(+$("hue").value,false)};
 $("hue").onchange=()=>setHue(+$("hue").value,true);
 
 // --- Title font: the title, focused headings and stat numbers share one display face.
-// Fonts load from Google Fonts only when needed: the chosen one at start, all six when the picker opens.
+// Fonts load from Google Fonts only when needed: the chosen one at start, all of them when the picker opens.
 // z evens out their sizes, since some faces run much wider or taller than others.
-const FONTS=[["Caprasimo",.84],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Racing Sans One",.8]];
+// [name, size, weight]: each is used at its heaviest weight (400 unless given)
+const FONTS=[["Caprasimo",.84],["Jockey One",1],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Racing Sans One",.8],["Kavoon",.85],["Rum Raisin",1.1],["Sarina",.6],["Courgette",.91],["Coiny",.74],["Amaranth",.93,700],["Castoro",.85,700],["Danfo",.74],["Gluten",.68,900],["IBM Plex Serif",.82,700],["Iosevka Charon Mono",.76,700],["Kreon",.97,700],["Lisu Bosa",.94,900],["Lusitana",.91,700]];
+const fontW=n=>(FONTS.find(x=>x[0]===n)||[])[2]||400;
 const fontLoaded=new Set(["Caprasimo"]);
 function loadFonts(names){
   names=names.filter(n=>!fontLoaded.has(n));if(!names.length)return;names.forEach(n=>fontLoaded.add(n));
   const l=document.createElement("link");l.rel="stylesheet";
-  l.href="https://fonts.googleapis.com/css2?"+names.map(n=>"family="+n.replace(/ /g,"+")).join("&")+"&display=swap";
+  l.href="https://fonts.googleapis.com/css2?"+names.map(n=>"family="+n.replace(/ /g,"+")+(fontW(n)!==400?":wght@"+fontW(n):"")).join("&")+"&display=swap";
   document.head.append(l);
 }
 function showFont(){
   const f=FONTS.find(x=>x[0]===fontNow())||FONTS[0];loadFonts([f[0]]);
-  document.documentElement.style.setProperty("--disp",`"${f[0]}"`);document.documentElement.style.setProperty("--dz",f[1]);
-  if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
+  document.documentElement.style.setProperty("--disp",`"${f[0]}"`);document.documentElement.style.setProperty("--dz",f[1]);document.documentElement.style.setProperty("--dw",f[2]||400);
+  if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z,w])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-weight:${w||400};font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
   $("fonts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===f[0]));
 }
 // --- Showroom: until a new trip is named, the colour and title font switch to a random pairing every

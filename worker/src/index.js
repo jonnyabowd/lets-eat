@@ -11,7 +11,8 @@ const ORIGIN = "https://jonnyabowd.github.io/lets-eat";
 const SUPABASE = "https://gpuvtjaliypasimptsjq.supabase.co";
 const KEY = "sb_publishable__hvl0F2FuC52DLZQ86aTcA_2cNVVmn3";
 const ID = /^[a-z0-9]{1,60}$/;
-const FONTS = { "Caprasimo": .84, "Bagel Fat One": .82, "Pinyon Script": 1, "Bungee": .7, "Lilita One": .9, "Racing Sans One": .8 };
+// [size, weight], as in the app
+const FONTS = Object.fromEntries([["Caprasimo",.84],["Jockey One",1],["Bagel Fat One",.82],["Pinyon Script",1],["Bungee",.7],["Lilita One",.9],["Racing Sans One",.8],["Kavoon",.85],["Rum Raisin",1.1],["Sarina",.6],["Courgette",.91],["Coiny",.74],["Amaranth",.93,700],["Castoro",.85,700],["Danfo",.74],["Gluten",.68,900],["IBM Plex Serif",.82,700],["Iosevka Charon Mono",.76,700],["Kreon",.97,700],["Lisu Bosa",.94,900],["Lusitana",.91,700]].map(([n, z, w]) => [n, [z, w || 400]]));
 const MAXDAYS = 31;
 
 export default {
@@ -70,7 +71,7 @@ async function tripPage(url, id) {
   const desc = [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ")
     + (s.dates ? ". " : "") + "What should we eat? Add what you're bringing.";
   // the version makes apps fetch a new image once the totals change
-  const v = ["7", s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
+  const v = ["8", s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
   const img = `${url.origin}/og/${id}.png?v=${await hash(v)}`;
   const set = { "og:title": "What should we eat?", "og:description": desc, "og:image": img, "og:image:alt": title, "description": desc };
   const meta = { element(el) { const k = el.getAttribute("property") || el.getAttribute("name"); if (k in set) el.setAttribute("content", set[k]); } };
@@ -104,19 +105,19 @@ async function tripImage(req, ctx, id) {
   if (!p) return fetch(ORIGIN + "/og.png");
   const s = summary(p);
   const h = hueOf(p.hue);
-  const font = Object.hasOwn(FONTS, p.font) ? p.font : "Caprasimo", dz = FONTS[font];
+  const font = Object.hasOwn(FONTS, p.font) ? p.font : "Caprasimo", [dz, dw] = FONTS[font];
   const emoji = str(p.emoji) || "🍽️";
   const c = l => `hsl(${h}, 38%, ${l}%)`;
   const title = s.title || "Let's Eat";
   const tsize = Math.round((title.length > 28 ? 92 : title.length > 18 ? 112 : 136) * dz);// a little smaller, to make room for the emoji
   const stat = (n, w) => `<div style="display:flex;flex-direction:column;flex:1;padding:22px 32px;background:${c(12)};border:2px solid ${c(19)};border-radius:20px">
-      <div style="display:flex;font-family:'Disp';font-size:${Math.round(112 * dz)}px;line-height:1;color:${c(93)}">${n}</div>
+      <div style="display:flex;font-family:'Disp';font-weight:${dw};font-size:${Math.round(112 * dz)}px;line-height:1;color:${c(93)}">${n}</div>
       <div style="display:flex;margin-top:13px;font-size:38px;color:${c(64)}">${n === 1 ? w : w + "s"}</div></div>`;
   const html = `<div style="display:flex;flex-direction:column;width:1200px;height:630px;padding:48px 64px 56px;background:${c(7)};color:${c(93)};font-family:'Rubik'">
     <div style="display:flex;flex:1;flex-direction:column;justify-content:center;padding-bottom:28px">
       <div style="display:flex;align-items:center">
         <div style="display:flex;flex:none;width:120px;height:120px;align-items:center;justify-content:center;font-size:120px;line-height:1;margin-right:36px">${esc(emoji)}</div>
-        <div style="display:flex;flex:1;font-family:'Disp';font-size:${tsize}px;line-height:1.08">${esc(title)}</div>
+        <div style="display:flex;flex:1;font-family:'Disp';font-weight:${dw};font-size:${tsize}px;line-height:1.08">${esc(title)}</div>
       </div>
       ${s.dates ? `<div style="display:flex;margin:26px 0 0 156px;font-size:52px;color:${c(64)}">${esc(s.dates)}</div>` : ""}
     </div>
@@ -124,12 +125,12 @@ async function tripImage(req, ctx, id) {
   </div>`;
   const text = "0123456789" + title + s.dates;
   const [disp, rubik] = await Promise.all([
-    loadGoogleFont({ family: font, text }),
+    loadGoogleFont({ family: font, weight: dw, text }),
     loadGoogleFont({ family: "Rubik", weight: 500, text: text + "daysmealsitems to" }),
   ]);
   const res = new ImageResponse(html, {
     width: 1200, height: 630, emoji: "twemoji",
-    fonts: [{ name: "Disp", data: disp, weight: 400, style: "normal" }, { name: "Rubik", data: rubik, weight: 500, style: "normal" }],
+    fonts: [{ name: "Disp", data: disp, weight: dw, style: "normal" }, { name: "Rubik", data: rubik, weight: 500, style: "normal" }],
   });
   const out = new Response(res.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
   ctx.waitUntil(cache.put(req, out.clone()));
