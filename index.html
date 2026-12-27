@@ -46,7 +46,7 @@
    COLOUR monochrome dark: one green, hsl(152 38% L), only lightness changes; meals step from light (breakfast) to deep (dinner)
    TYPE Rubik for body text (700 figures, 600 headings, 500 labels); Caprasimo for the title and focused headings; sizes on a 4px scale
    LAYOUT one readable column up to 820px; indent shrinks on phones so four levels still fit at 360px */
-:root{color-scheme:dark;--disp:"Caprasimo";--dz:.84;--dw:400;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
+:root{color-scheme:dark;--disp:"Caprasimo";--dz:.84;--dw:400;--dt:none;--hov:hsl(var(--h) var(--s) 16%);--shade:hsl(var(--h) var(--s) 2% / .6);--ghost:hsl(var(--h) var(--s) 30%);--h:152;--s:38%;--bg:hsl(var(--h) var(--s) 7%);--band:hsl(var(--h) var(--s) 11%);--card:hsl(var(--h) var(--s) 12%);--line:hsl(var(--h) var(--s) 19%);--mute:hsl(var(--h) var(--s) 64%);--ink:hsl(var(--h) var(--s) 93%);--acc:hsl(var(--h) var(--s) 58%);--bfast:hsl(var(--h) var(--s) 82%);--lunch:hsl(var(--h) var(--s) 64%);--dinner:hsl(var(--h) var(--s) 46%);--ind:26px}
 /* light mode: the same hue with the lightness steps flipped */
 :root.light{color-scheme:light;--bg:hsl(var(--h) var(--s) 96%);--band:hsl(var(--h) var(--s) 89%);--card:hsl(var(--h) var(--s) 99%);--line:hsl(var(--h) var(--s) 82%);--mute:hsl(var(--h) var(--s) 34%);--ink:hsl(var(--h) var(--s) 11%);--acc:hsl(var(--h) var(--s) 36%);--bfast:hsl(var(--h) var(--s) 24%);--lunch:hsl(var(--h) var(--s) 34%);--dinner:hsl(var(--h) var(--s) 44%);--hov:hsl(var(--h) var(--s) 84%);--shade:hsl(var(--h) var(--s) 20% / .18);--ghost:hsl(var(--h) var(--s) 76%)}
 *{box-sizing:border-box;min-width:0}
@@ -63,7 +63,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px)}
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 /* fixed line height, so switching title fonts never moves the page */
-header h1{display:flex;align-items:center;height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);letter-spacing:0}
+header h1{display:flex;align-items:center;height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);text-transform:var(--dt);letter-spacing:0}
 header .plate{flex:none;position:relative;top:-1px;font-family:Rubik,sans-serif;font-size:33px;letter-spacing:0;margin:0 .2em 0 -4px;padding:0 4px;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15}
 @media(hover:hover){header .plate:hover{background:var(--hov)}}
 .titlewrap{position:relative}
@@ -171,7 +171,7 @@ header input.title:focus{border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-family:var(--disp),Rubik,sans-serif;font-size:calc(48px*var(--dz));font-weight:var(--dw);letter-spacing:0;line-height:.85;color:var(--ink)}
+.stat b{display:block;font-family:var(--disp),Rubik,sans-serif;font-size:calc(48px*var(--dz));font-weight:var(--dw);text-transform:var(--dt);letter-spacing:0;line-height:.85;color:var(--ink)}
 .stat span{display:block;margin-top:5px;font-size:12px;line-height:1.3;color:var(--mute)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0}
 /* the divider under the controls runs edge to edge, not just across the column */
@@ -253,7 +253,7 @@ header input.title:focus{border-color:var(--acc)}
 .mealfocus .L1>.row h2{font-size:20px}
 .mealfocus .L2>.row h3{font-size:calc(36px*var(--dz))}
 /* whichever level is in focus also gets the heaviest weight */
-body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);letter-spacing:0}
+body:not(.mealfocus) .L1>.row h2,.mealfocus .L2>.row h3{font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);text-transform:var(--dt);letter-spacing:0}
 /* the big day names sit low beside their circle; lift them a quarter of their height */
 body:not(.mealfocus) .L1>.row h2{transform:translateY(-20%)}
 body:not(.mealfocus) .L1>.row .head>.r{transform:translateY(-7px)}
@@ -840,8 +840,8 @@ $("hue").onchange=()=>setHue(+$("hue").value,true);
 // --- Title font: the title, focused headings and stat numbers share one display face.
 // Fonts load from Google Fonts only when needed: the chosen one at start, all of them when the picker opens.
 // z evens out their sizes, since some faces run much wider or taller than others.
-// [name, size, weight]: each is used at its heaviest weight (400 unless given)
-const FONTS=[["Caprasimo",.84],["Jockey One",1.01],["Bagel Fat One",.83],["Pinyon Script",1.2],["Bungee",.72],["Lilita One",.93],["Racing Sans One",.97],["Kavoon",.83],["Rum Raisin",.95],["Sarina",.74],["Courgette",.91],["Coiny",.84],["Amaranth",.91,700],["Kreon",.95,700],["Danfo",.76],["Gluten",.78,900],["Lisu Bosa",.97,900],["Iosevka Charon Mono",.81,700],["Castoro",.89,700],["IBM Plex Serif",.83,700],["Lusitana",.97,700]];
+// [name, size, weight, all caps]: each is used at its heaviest weight (400 unless given)
+const FONTS=[["Caprasimo",.84],["Jockey One",1.01],["Bagel Fat One",.83],["Pinyon Script",1.2],["Bungee",.72],["Lilita One",.93],["Racing Sans One",.97],["Kavoon",.83],["Rum Raisin",.95],["Sarina",.74],["Courgette",.91],["Coiny",.84],["Amaranth",.91,700],["Kreon",.95,700],["Danfo",.76],["Gluten",.78,900],["Lisu Bosa",.97,900],["Iosevka Charon Mono",.78,700,1]];
 const fontW=n=>(FONTS.find(x=>x[0]===n)||[])[2]||400;
 const fontLoaded=new Set(["Caprasimo"]);
 function loadFonts(names){
@@ -852,8 +852,8 @@ function loadFonts(names){
 }
 function showFont(){
   const f=FONTS.find(x=>x[0]===fontNow())||FONTS[0];loadFonts([f[0]]);
-  document.documentElement.style.setProperty("--disp",`"${f[0]}"`);document.documentElement.style.setProperty("--dz",f[1]);document.documentElement.style.setProperty("--dw",f[2]||400);
-  if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z,w])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-weight:${w||400};font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
+  document.documentElement.style.setProperty("--disp",`"${f[0]}"`);document.documentElement.style.setProperty("--dz",f[1]);document.documentElement.style.setProperty("--dw",f[2]||400);document.documentElement.style.setProperty("--dt",f[3]?"uppercase":"none");
+  if(!$("fonts").children.length)$("fonts").innerHTML=FONTS.map(([n,z,w,u])=>`<button type="button" data-font="${n}" style="font-family:'${n}',Rubik,sans-serif;font-weight:${w||400};${u?"text-transform:uppercase;":""}font-size:${Math.round(20*z)}px" aria-label="${n}" title="${n}">Let's Eat</button>`).join("");
   $("fonts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===f[0]));
 }
 // --- Showroom: until a new trip is named, the colour and title font switch to a random pairing every

@@ -12,7 +12,7 @@ const SUPABASE = "https://gpuvtjaliypasimptsjq.supabase.co";
 const KEY = "sb_publishable__hvl0F2FuC52DLZQ86aTcA_2cNVVmn3";
 const ID = /^[a-z0-9]{1,60}$/;
 // [size, weight], as in the app
-const FONTS = Object.fromEntries([["Caprasimo",.84],["Jockey One",1.01],["Bagel Fat One",.83],["Pinyon Script",1.2],["Bungee",.72],["Lilita One",.93],["Racing Sans One",.97],["Kavoon",.83],["Rum Raisin",.95],["Sarina",.74],["Courgette",.91],["Coiny",.84],["Amaranth",.91,700],["Kreon",.95,700],["Danfo",.76],["Gluten",.78,900],["Lisu Bosa",.97,900],["Iosevka Charon Mono",.81,700],["Castoro",.89,700],["IBM Plex Serif",.83,700],["Lusitana",.97,700]].map(([n, z, w]) => [n, [z, w || 400]]));
+const FONTS = Object.fromEntries([["Caprasimo",.84],["Jockey One",1.01],["Bagel Fat One",.83],["Pinyon Script",1.2],["Bungee",.72],["Lilita One",.93],["Racing Sans One",.97],["Kavoon",.83],["Rum Raisin",.95],["Sarina",.74],["Courgette",.91],["Coiny",.84],["Amaranth",.91,700],["Kreon",.95,700],["Danfo",.76],["Gluten",.78,900],["Lisu Bosa",.97,900],["Iosevka Charon Mono",.78,700,1]].map(([n, z, w, u]) => [n, [z, w || 400, !!u]]));
 const MAXDAYS = 31;
 
 export default {
@@ -105,10 +105,10 @@ async function tripImage(req, ctx, id) {
   if (!p) return fetch(ORIGIN + "/og.png");
   const s = summary(p);
   const h = hueOf(p.hue);
-  const font = Object.hasOwn(FONTS, p.font) ? p.font : "Caprasimo", [dz, dw] = FONTS[font];
+  const font = Object.hasOwn(FONTS, p.font) ? p.font : "Caprasimo", [dz, dw, caps] = FONTS[font];
   const emoji = str(p.emoji) || "🍽️";
   const c = l => `hsl(${h}, 38%, ${l}%)`;
-  const title = s.title || "Let's Eat";
+  const title = caps ? (s.title || "Let's Eat").toUpperCase() : s.title || "Let's Eat";
   const tsize = Math.round((title.length > 28 ? 92 : title.length > 18 ? 112 : 136) * dz);// a little smaller, to make room for the emoji
   const stat = (n, w) => `<div style="display:flex;flex-direction:column;flex:1;padding:22px 32px;background:${c(12)};border:2px solid ${c(19)};border-radius:20px">
       <div style="display:flex;font-family:'Disp';font-weight:${dw};font-size:${Math.round(112 * dz)}px;line-height:1;color:${c(93)}">${n}</div>
