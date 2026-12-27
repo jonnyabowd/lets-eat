@@ -11,7 +11,7 @@ const ORIGIN = "https://jonnyabowd.github.io/lets-eat";
 const SUPABASE = "https://gpuvtjaliypasimptsjq.supabase.co";
 const KEY = "sb_publishable__hvl0F2FuC52DLZQ86aTcA_2cNVVmn3";
 const ID = /^[a-z0-9]{1,60}$/;
-const FONTS = { "Caprasimo": .76, "Bagel Fat One": .82, "Pinyon Script": 1, "Bungee": .7, "Lilita One": .9, "Racing Sans One": .8 };
+const FONTS = { "Caprasimo": .84, "Bagel Fat One": .82, "Pinyon Script": 1, "Bungee": .7, "Lilita One": .9, "Racing Sans One": .8 };
 const MAXDAYS = 31;
 
 export default {
