@@ -857,7 +857,7 @@ function showFont(){
   $("fonts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===f[0]));
 }
 // --- Showroom: until a new trip is named, the colour and title font switch to a random pairing every
-// two seconds. Naming the trip (or picking a colour or font yourself) stops it on whatever is showing,
+// two seconds, in light or dark mode at random. Naming the trip (or picking a colour or font yourself) stops it on whatever is showing,
 // and that pairing is kept as yours (and as the trip's starting look for friends). Skipped with reduced motion turned on.
 let cycler=null;
 const pickOther=(list,cur)=>{const o=list.filter(x=>x!==cur);return o[Math.floor(Math.random()*o.length)]};
@@ -866,7 +866,7 @@ function cycleStart(){
   loadFonts(FONTS.map(f=>f[0]));
   cycler=setInterval(()=>{
     const h=pickOther(THEMES.map(t=>t[1]),hueNow()),f=pickOther(FONTS.map(t=>t[0]),fontNow());
-    look.hue=h;look.font=f;saveLook();
+    look.hue=h;look.font=f;look.mode=Math.random()<.5?"light":"dark";saveLook();
     showTheme();showFont();
   },2000);
 }
@@ -1124,7 +1124,7 @@ async function start(){
   try{
     const api=await db;if(!api)return;// no database: stays a draft in this browser
     let id,ok=false;
-    plan.hue=hueNow();plan.font=fontNow();// friends start in the creator's look until they pick their own
+    plan.hue=hueNow();plan.font=fontNow();plan.mode=look.mode||plan.mode;// friends start in the creator's look until they pick their own
     for(let i=0;i<3&&!ok;i++){id=newId();ok=await api.create(id,plan)}
     if(!ok)throw new Error("no id");
     const view0=view,me0=meId;planId=id;try{if(me0)localStorage.setItem(meKey(),me0)}catch(_){}saveLook();KEY="lets-eat-plan-v2:"+id;VKEY="lets-eat-view:"+id;view=view0;keepView();
