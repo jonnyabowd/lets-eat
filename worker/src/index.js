@@ -68,8 +68,7 @@ async function tripPage(url, id) {
   if (!p) return new Response(app.body, { status: app.status, headers: page(app.headers) });// the app says the link's wrong
   const s = summary(p);
   const title = s.title || "Let's Eat";
-  const desc = [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ")
-    + (s.dates ? ". " : "") + "What should we eat? Add what you're bringing.";
+  const desc = [s.dates, s.days ? `${plural(s.days, "day")}, ${plural(s.meals, "meal")}, ${plural(s.items, "item")}` : ""].filter(Boolean).join(" · ") + (s.dates ? "." : "");
   // the version makes apps fetch a new image once the totals change
   const v = ["8", s.title, s.dates, s.days, s.meals, s.items, p.emoji || "", p.hue ?? "", p.font || ""].join("|");
   const img = `${url.origin}/og/${id}.png?v=${await hash(v)}`;
