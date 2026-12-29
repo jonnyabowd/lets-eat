@@ -64,7 +64,8 @@ header{background:var(--band);color:var(--ink);padding:clamp(22px,4vw,40px) 0 cl
 .hd{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 /* fixed line height, so switching title fonts never moves the page */
 header h1{display:flex;align-items:center;height:48px;line-height:48px;white-space:nowrap;font-size:calc(44px*var(--dz));font-family:var(--disp),Rubik,sans-serif;font-weight:var(--dw);text-transform:var(--dt);letter-spacing:0}
-header .lift{position:relative;top:calc(-1 * var(--dy))}
+header .lift{position:relative;top:calc(-1 * var(--dy));transition:opacity .18s ease}
+header .lift.fade{opacity:0}
 header .plate{flex:none;position:relative;top:-1px;font-family:Rubik,sans-serif;font-size:33px;letter-spacing:0;margin:0 .2em 0 -4px;padding:0 4px;border:0;border-radius:12px;background:none;color:inherit;line-height:1.15}
 @media(hover:hover){header .plate:hover{background:var(--hov)}}
 .titlewrap{position:relative}
@@ -867,10 +868,16 @@ const pickOther=(list,cur)=>{const o=list.filter(x=>x!==cur);return o[Math.floor
 function cycleStart(){
   if(cycler||planId||plan.title||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   loadFonts(FONTS.map(f=>f[0]));
-  cycler=setInterval(()=>{
+  // The next font is loaded first, then the title fades out, switches and fades back in
+  cycler=setInterval(async()=>{
     const h=pickOther(THEMES.map(t=>t[1]),hueNow()),f=pickOther(FONTS.map(t=>t[0]),fontNow());
-    look.hue=h;look.font=f;saveLook();
-    showTheme();showFont();
+    try{await document.fonts.load(`${fontW(f)} 44px "${f}"`,"Let's Eat")}catch(_){}
+    if(!cycler)return;
+    const t=document.querySelector("header .lift");t.classList.add("fade");
+    setTimeout(()=>{
+      if(cycler){look.hue=h;look.font=f;saveLook();showTheme();showFont()}
+      t.classList.remove("fade");
+    },180);
   },2000);
 }
 function cycleStop(){clearInterval(cycler);cycler=null}
